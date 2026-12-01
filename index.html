@@ -40,6 +40,7 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .linkbtn{font:inherit;font-size:14px;background:none;border:none;color:#0B6763;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px}
 .err{color:#A1302A;font-size:14px}
 .hint{font-size:13px;color:#56636A;background:#F4F5F3;border-radius:8px;padding:10px 12px}
+.atabs{flex-wrap:wrap}
 .orghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
 .status{font-size:14px;font-weight:600;padding:6px 12px;border-radius:999px;background:#E6EAE8}
 .status-prog{background:#E3F0EE;color:#084C49}.status-done{background:#0B6763;color:#fff}
@@ -57,7 +58,8 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .content{width:100%;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px;background:#fff;border:1px solid #D9DEDC;border-radius:12px;padding:28px}
 .progress{display:flex;flex-direction:column;gap:8px}
 .bar{height:6px;border-radius:999px;background:#E6EAE8;overflow:hidden}.bar-fill{height:6px;background:#0B6763;border-radius:999px}
-.jump{width:auto;min-height:40px;padding:6px 10px;font-size:14px}
+.jump{width:auto;max-width:min(100%,340px);min-width:0;min-height:40px;padding:6px 10px;font-size:14px}
+.progress .row{min-width:0}.progress .row>.row{flex:1 1 220px;justify-content:flex-end}
 .field{display:flex;flex-direction:column;gap:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:14px;padding:8px 14px;min-height:40px;border-radius:999px;border:1px solid #9AA6A3;background:#fff;color:#1C2629;cursor:pointer}
@@ -86,13 +88,67 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .results{display:flex;flex-direction:column;border:1px solid #C3CBC8;border-radius:8px;overflow:hidden}
 .result{font:inherit;font-size:15px;text-align:left;padding:10px 14px;min-height:44px;border:none;border-top:1px solid #E6EAE8;background:#fff;color:#1C2629;cursor:pointer}
 .result:first-child{border-top:none}.result:hover{background:#EEF1EF}.result-new{color:#0B6763;font-weight:600}
-.tablewrap{overflow-x:auto;border:1px solid #D9DEDC;border-radius:10px}
+.tablewrap{position:relative;overflow-x:auto;border:1px solid #D9DEDC;border-radius:10px}
 .tbl{display:flex;flex-direction:column;font-size:14px;min-width:720px}
 .tr{display:grid;gap:12px;padding:10px 12px;border-top:1px solid #E6EAE8;grid-template-columns:2.2fr 1fr 1fr 1fr 1fr 1fr 1.2fr 1fr}
 .th{background:#F4F5F3;font-weight:600;border-top:none}
 .navrow{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #E6EAE8;padding-top:18px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#7C231E;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;max-width:90vw;z-index:9}
+:root{--a-keep:#0B6763;--a-end:#B5651D;--a-mis:#A1302A;--a-uns:#8A9599;--a-none:#D4DAD8}
+.atabs{display:flex;gap:4px;background:#E6EAE8;border-radius:10px;padding:4px}
+.atab{font:inherit;font-size:14px;font-weight:600;border:none;background:none;color:#3D4A4F;padding:8px 14px;border-radius:8px;cursor:pointer;min-height:40px}
+.atab[aria-selected="true"]{background:#fff;color:#1C2629;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid #D9DEDC;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.tile b i{font-style:normal;font-size:16px;color:#56636A;font-weight:500}
+.tile span{font-weight:600;font-size:14px}.tile small{color:#56636A;font-size:13px}
+.kv{display:flex;flex-direction:column}.kv b{font-size:22px;font-variant-numeric:tabular-nums}.kv span{font-size:14px;color:#56636A}
+.kvrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;border-top:1px solid #E6EAE8;padding-top:14px}
+.sbar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:#EEF1EF}.sbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#3D4A4F}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.recent{font:inherit;text-align:left;background:none;border:none;border-top:1px solid #E6EAE8;padding:8px 0;cursor:pointer;display:flex;flex-direction:column;color:#1C2629;min-height:44px}
+.recent:hover span{text-decoration:underline}.recent small{color:#56636A;font-size:13px}
+.bargrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.hbar{display:flex;flex-direction:column;gap:2px;font-size:13px}.hbar div{display:flex;align-items:center;gap:8px}
+.hbar i{display:block;height:10px;background:#0B6763;border-radius:0 4px 4px 0}.hbar b{font-variant-numeric:tabular-nums;font-size:13px}
+.ctbl,.itbl,.ptbl{display:flex;flex-direction:column;font-size:14px}
+.ctbl{min-width:620px}.itbl{min-width:820px}.ptbl{min-width:760px}
+.ctr,.itr,.ptr{display:grid;gap:12px;padding:10px 12px;border-top:1px solid #E6EAE8;align-items:start}
+.ctr{grid-template-columns:2fr repeat(5,1fr);font-variant-numeric:tabular-nums}
+.ctr.deep{background:#F2F8F7}.ctr em{font-style:normal;font-size:11px;font-weight:700;color:#084C49;background:#E3F0EE;border-radius:999px;padding:1px 8px;margin-left:4px;white-space:nowrap}
+.itr{grid-template-columns:1.4fr 1.2fr 2fr 1fr}.ptr{grid-template-columns:1.5fr 1.6fr 1.4fr 1fr .9fr}
+.itr.s-check{background:#FFFBF0}.itr.s-need,.itr.s-bad{background:#FDF4F3}
+.ctr.th,.itr.th,.ptr.th{background:#F4F5F3;font-weight:600;border-top:none}
+.sel{min-height:40px;padding:6px 8px;font-size:14px}
+.chipc{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#E6EAE8;color:#3D4A4F}
+.chipc.ok{background:#E3F0EE;color:#084C49}.chipc.check{background:#FCEFD9;color:#6E3506}.chipc.new{background:#E7EEF8;color:#24477A}
+.chipc.need,.chipc.bad{background:#F3E1DF;color:#7C231E}
+.ntbl{display:flex;flex-direction:column;font-size:14px;min-width:820px}
+.ntr{display:grid;gap:12px;padding:10px 12px;border-top:1px solid #E6EAE8;grid-template-columns:2fr .9fr 2fr 2fr;align-items:start}.ntr.th{background:#F4F5F3;font-weight:600;border-top:none}
+.yrs{font-variant-numeric:tabular-nums;white-space:nowrap}
+.atab[aria-pressed="true"]{background:#fff;color:#1C2629;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.setrow{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;border-top:1px solid #E6EAE8;padding-top:14px}.setrow:first-child{border-top:none;padding-top:0}
+.switch{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:8px;border:none;background:none;cursor:pointer;min-height:44px;flex:none}
+.switch span{width:44px;height:26px;border-radius:999px;background:#B8C0BE;position:relative;transition:background .15s}
+.switch span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.switch[aria-checked="true"] span{background:#0B6763}.switch[aria-checked="true"] span::after{left:21px}
+.oqrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 20px;border-top:1px solid #E6EAE8;padding-top:12px}.oqrow>div:first-child{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#9A4A08;color:#fff;font-size:12px;margin-left:6px;line-height:20px;text-align:center}
+textarea.txt{min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.adminbar .nav{font-weight:600}
+.toast-ok{background:#084C49}
+.result-listed{color:#3D4A4F;background:#F4F5F3}.result-listed small{display:block;font-size:13px;color:#56636A}
+.rv{display:flex;flex-direction:column;gap:10px}
+.rvt{border:1px solid #D9DEDC;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.rvt h3{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.rvl{font-size:15px;overflow-wrap:anywhere}.rvl b{font-weight:600}
+.about{border-left:4px solid #0B6763;background:#F2F8F7;border-radius:0 10px 10px 0;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.prog-line{font-weight:600;color:#084C49}
+.testbanner{background:#FCEFD9;color:#5A2B05;border:1px solid #D9A35E;border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.switch.warn[aria-checked="true"] span{background:#B5651D}
+h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus{outline:none}
+.card-flash{box-shadow:0 0 0 3px #D9A35E}.card-dim{opacity:1;background:#F6F7F6}.card-dim .card-name{color:#3D4A4F}
 @media (max-width:600px){
  .page{padding:16px 12px 48px}.content{padding:18px 16px;gap:18px}.panel{padding:20px 16px}.center{padding:24px 12px 48px}
  .spotlight{padding:16px}.spot-q{font-size:20px}.card{padding:12px}h1{font-size:24px}
@@ -103,6 +159,7 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 <body>
 <div id="app"></div>
 <div id="toast" class="toast" role="alert" hidden></div>
+<div id="sr-status" class="vh" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 // ------------------------------------------------------------------ configuration
@@ -111,12 +168,13 @@ const SUPABASE_URL = 'https://kxohphviyntmvwnbxyqu.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4b2hwaHZpeW50bXZ3bmJ4eXF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwODUwMzQsImV4cCI6MjEwOTY2MTAzNH0.NPvYI9FYBGTXtwX3GzTfvHgEtq9C7dZoU6MkwM3eZKU';
 const CYCLE_LABEL = '2026', PRIOR_LABEL = '2025';
 // Testing only: lets the team sign in with a password instead of an email. Set to false before partners are invited.
-const TEST_PASSWORD_SIGNIN = true;
+let TEST_PASSWORD_SIGNIN = false;   // turned on or off from Admin → Settings
 
 const TOPICS = [
   { id: 'msg', label: 'Tailoring messaging to high-risk communities', q: 'Which organizations or individuals do you go to when you want assistance making outreach messaging more culturally or linguistically relevant for communities you serve?' },
   { id: 'out', label: 'Outreach and community mobilization', q: 'Which organizations or individuals do you go to when you want assistance mobilizing your community or constituency around a campaign that addresses an important issue?' },
-  { id: 'emg', label: 'Emergency updates', q: '[Emergency updates question: exact 2025 wording to come from the Alchemer survey]' },
+  // Wording drafted to match the other topics; the 2025 Alchemer wording was not in the files we have. Confirm with Valley Vision.
+  { id: 'emg', label: 'Emergency updates', q: 'Which organizations or individuals do you go to for timely, reliable emergency updates that you can share with the communities you serve?' },
   { id: 'ideas', label: 'New ideas', q: 'Which organizations or individuals do you go to for new ideas, strategies, or tactics to improve community wellbeing?' },
   { id: 'data', label: 'Working with data', q: 'Which organizations or individuals do you go to for assistance in obtaining or working with data to support a campaign that addresses an important issue?' }
 ];
@@ -147,14 +205,19 @@ const S = {
   org: null, resp: null, priorResp: null, priorBy: '', priorSummary: '', people: [], log: [],
   profile: null, bar: {}, barTouched: {}, ties: [], sugg: null, contacts: {}, corrections: {},
   step: 0, ui: {}, query: '', results: [], newOrgName: '', adminQuery: '', adminResults: [],
-  saving: 0, savedAt: null
+  saving: 0, savedAt: null, contactErr: {}, help: '', closes: null, progress: null, sending: false, starting: false, codeNote: '', req: null, reqQ: '', reqRes: []
 };
 
 // ------------------------------------------------------------------ helpers
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtTime = d => { const x = new Date(d); return x.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + x.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 6000); }
+const fmtDay = d => { if (!d) return ''; const x = new Date(String(d).length <= 10 ? d + 'T12:00:00' : d); return x.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }); };
+function toast(msg, ok) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.toggle('toast-ok', !!ok); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ok ? 5000 : 9000); }
+// one permanent live region, so screen readers hear what changed
+function announce(msg) { const el = document.getElementById('sr-status'); if (!el) return; el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 30); }
+const helpLine = () => S.help ? `<p class="small muted">Questions? Contact ${esc(S.help)}.</p>` : '';
+const closesText = () => S.closes ? ' Please finish by ' + fmtDay(S.closes) + '.' : '';
 async function q(promise, what) {
   const { data, error } = await promise;
   if (error) { console.error(what, error); throw new Error((what ? what + ': ' : '') + (error.message || 'request failed')); }
@@ -162,9 +225,12 @@ async function q(promise, what) {
 }
 async function save(fn) {
   S.saving++; render();
-  try { await fn(); S.savedAt = new Date(); }
-  catch (e) { toast("Couldn't save that change. " + e.message); }
-  finally { S.saving--; render(); }
+  try { await fn(); S.savedAt = new Date(); S.saveFailed = false; }
+  catch (e) {
+    if (e.userMessage) toast(e.userMessage);
+    else { S.saveFailed = true; toast("We couldn't save that. Check your internet connection and try again. (" + e.message.replace(/^[^:]*: /, '') + ')'); }
+  }
+  finally { S.saving--; render(); if (S.afterSave) { const f = S.afterSave; S.afterSave = null; f(); } }
 }
 function setView(v) { const changed = S.view !== v; S.view = v; render(); if (changed) window.scrollTo(0, 0); }
 
@@ -182,6 +248,7 @@ async function init() {
       : 'Sign-in did not work: ' + (h.get('error_description') || h.get('error'));
     history.replaceState(null, '', location.pathname + location.search);
   }
+  try { const ps = await q(sb.rpc('public_settings'), 'Loading'); TEST_PASSWORD_SIGNIN = !!(ps && ps.test_password_signin); S.help = (ps && ps.help_contact) || ''; S.closes = (ps && ps.closes) || null; } catch (e) {}
   const { data } = await sb.auth.getSession();
   if (data.session) await afterSignIn(); else setView('signin');
 }
@@ -194,6 +261,7 @@ async function pwSignIn() {
 }
 async function verifyCode() {
   const code = (document.getElementById('code').value || '').replace(/\D/g, '');
+  S.codeVal = code;
   if (code.length < 6) { S.codeError = 'Enter the code from the email.'; return render(); }
   S.codeError = ''; S.verifying = true; render();
   const { error } = await sb.auth.verifyOtp({ email: S.email, token: code, type: 'email' });
@@ -201,17 +269,34 @@ async function verifyCode() {
   if (error) { S.codeError = /expired|invalid/i.test(error.message) ? 'That code has expired or is not right. Check the newest email, or send a new code.' : error.message; return render(); }
   if (!S.access) await afterSignIn();
 }
+const friendlySendError = m => /rate|security purposes|seconds/i.test(m) ? 'We just sent you an email. You can ask for another in about a minute. Check your Junk or Quarantine folder too.' : m;
 async function sendLink() {
-  const email = (document.getElementById('em').value || '').trim().toLowerCase(); S.codeError = '';
+  if (S.sending) return;
+  const email = (document.getElementById('em').value || '').trim().toLowerCase(); S.codeError = ''; S.codeNote = '';
   S.email = email;
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { S.emailError = 'Enter a full email address, like name@yourorganization.org.'; return render(); }
-  S.emailError = '';
+  S.emailError = ''; S.sending = true; render();
   const redirect = location.origin + location.pathname;
   const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect } });
-  if (error) { S.emailError = /rate/i.test(error.message) ? 'Too many sign-in emails were sent recently. Please wait a few minutes and try again.' : error.message; return render(); }
+  S.sending = false;
+  if (error) { S.emailError = friendlySendError(error.message); return render(); }
   setView('check');
+  const c = document.getElementById('code'); if (c) c.focus();
+}
+async function sendAgain() {
+  if (S.sending) return;
+  S.sending = true; S.codeError = ''; S.codeNote = ''; render();
+  const { error } = await sb.auth.signInWithOtp({ email: S.email, options: { emailRedirectTo: location.origin + location.pathname } });
+  S.sending = false;
+  if (error) S.codeError = friendlySendError(error.message); else S.codeNote = 'A new email is on its way. Use the code in the newest email.';
+  render();
 }
 async function afterSignIn() {
+  if (S.checkingAccess) return;
+  S.checkingAccess = true;
+  try { return await afterSignInInner(); } finally { S.checkingAccess = false; }
+}
+async function afterSignInInner() {
   try {
     const res = await q(sb.rpc('claim_access'), 'Checking your access');
     S.access = res; S.email = res.email || S.email; S.isAdmin = !!res.is_admin; S.orgs = res.orgs || [];
@@ -219,8 +304,9 @@ async function afterSignIn() {
       if (S.orgs.length === 1) return openOrg(S.orgs[0].id);
       return setView('pickorg');
     }
-    if (res.status === 'admin') return setView('admin');
+    if (res.status === 'admin') return openAdmin('dashboard');
     if (res.status === 'choose') return setView('choose');
+    try { S.req = await q(sb.rpc('my_access_request'), 'Loading your request'); } catch (e) { S.req = null; }
     return setView('pending');
   } catch (e) { toast(e.message); setView('signin'); }
 }
@@ -242,8 +328,31 @@ async function openOrg(orgId) {
     const topics = new Set(t.map(x => x.topic_id));
     S.priorSummary = plural(t.length, 'partner', 'partners') + ' across ' + plural(topics.size, 'topic', 'topics') + ', plus your organization profile.';
   }
+  S.progress = null;
+  if (S.resp && S.resp.status !== 'not_started') {
+    const mine = await q(sb.from('ties').select('topic_id,source,outcome').eq('response_id', S.resp.id), 'Loading your progress');
+    S.progress = progressFrom(mine);
+  }
   await loadPeopleAndLog();
   setView('home');
+}
+// how far along the survey is: last year's partners answered, and where to pick up
+function progressFrom(ties) {
+  const carried = ties.filter(t => t.source === 'carried');
+  const done = carried.filter(t => t.outcome !== 'not_confirmed').length;
+  const added = ties.filter(t => t.source === 'added').length;
+  const firstOpen = TOPICS.findIndex(tp => carried.some(t => t.topic_id === tp.id && t.outcome === 'not_confirmed'));
+  return { carried: carried.length, done, added, nextStep: firstOpen >= 0 ? firstOpen + 1 : null };
+}
+const stepKey = () => 'listos-step-' + (S.resp && S.resp.id);
+function rememberStep() { try { localStorage.setItem(stepKey(), String(S.step)); } catch (e) {} }
+function resumeStep() {
+  // a submitted survey opens on the review page; otherwise the first topic with unanswered partners, then the last section visited
+  if (S.resp.status === 'submitted') return 7;
+  const p = progressFrom(S.ties);
+  if (p.nextStep != null) return p.nextStep;
+  try { const v = +localStorage.getItem(stepKey()); if (v >= 0 && v <= 7) return v; } catch (e) {}
+  return 0;
 }
 async function loadPeopleAndLog() {
   S.people = await q(sb.from('memberships').select('user_id,email,display_name,via,last_sign_in').eq('org_id', S.org.id).order('created_at'), 'Loading people');
@@ -281,11 +390,17 @@ function describe(r, names, who) {
 
 // ------------------------------------------------------------------ survey data
 async function startSurvey() {
+  if (S.starting) return;
+  const wasStarted = S.resp && S.resp.status !== 'not_started';
+  S.starting = true; render();
   try {
     const rid = await q(sb.rpc('start_survey', { p_org: S.org.id }), 'Starting the survey');
     await loadSurvey(rid);
+    S.step = wasStarted ? resumeStep() : 0;
+    S.starting = false;
     setView('survey');
-  } catch (e) { toast(e.message); }
+    focusHeading();
+  } catch (e) { S.starting = false; render(); toast(e.message); }
 }
 async function loadSurvey(rid) {
   const [resp, prof, eng] = await Promise.all([
@@ -317,6 +432,12 @@ const saveProfile = patch => save(async () => {
   Object.assign(S.profile, patch);
   await q(sb.from('org_profiles').update(patch).eq('response_id', S.resp.id), 'Saving profile');
 });
+async function quietSaveProfile(patch) {
+  Object.assign(S.profile, patch);
+  const st = document.getElementById('savestate'); if (st) st.textContent = 'Saving…';
+  try { await q(sb.from('org_profiles').update(patch).eq('response_id', S.resp.id), 'Saving profile'); S.savedAt = new Date(); if (st) st.textContent = 'All changes saved · ' + fmtTime(S.savedAt); }
+  catch (e) { toast("We couldn't save that. Check your internet connection and try again."); if (st) st.textContent = 'Not saved'; }
+}
 const saveBarrier = (topic, patch) => save(async () => {
   const cur = S.bar[topic] || { choices: [], other_text: '' };
   const next = Object.assign({}, cur, patch);
@@ -324,9 +445,13 @@ const saveBarrier = (topic, patch) => save(async () => {
   S.bar[topic] = next;
   await q(sb.from('barriers').upsert({ response_id: S.resp.id, topic_id: topic, choices: next.choices, other_text: next.other_text || null }, { onConflict: 'response_id,topic_id' }), 'Saving answer');
 });
+const OUTCOME_WORDS = { kept: 'still partners', ended: 'no longer partners', mistake: 'removed, entered by mistake', unsure: 'not sure', not_confirmed: 'answer cleared' };
 const setOutcome = (id, outcome) => save(async () => {
   await q(sb.from('ties').update({ outcome }).eq('id', id), 'Saving partner');
   tie(id).outcome = outcome; delete S.ui['rm' + id];
+  announce(partnerName(tie(id)) + ': ' + (OUTCOME_WORDS[outcome] || 'saved'));
+  // after an answer, go to the next partner still waiting for one (or back to this card when clearing)
+  S.focusNext = outcome === 'not_confirmed' ? { sel: `[data-action="outcome"][data-id="${id}"][data-v="kept"]` } : { afterTie: id };
 });
 const answerSuggestion = (topic, orgId, answer) => save(async () => {
   await q(sb.rpc('answer_suggestion', { p_org: S.org.id, p_topic: topic, p_namer: orgId, p_answer: answer }), 'Saving answer');
@@ -339,14 +464,30 @@ const addPartner = (orgId, isNew) => save(async () => {
   S.query = ''; S.results = [];
   if (isNew) S.ui['ed' + row.id] = { type: '', groups: [] };
   await loadTies();
+  const t = tie(row.id); announce((t ? partnerName(t) : 'Partner') + ' added');
+  S.focusNext = { sel: '#ta' };
 });
+// a partner already on this topic's list: jump to its card instead of adding it again
+function goToCard(tieId) {
+  S.query = ''; S.results = []; render();
+  const card = document.getElementById('card-' + tieId);
+  if (!card) return;
+  card.scrollIntoView({ block: 'center' });
+  card.classList.add('card-flash'); setTimeout(() => card.classList.remove('card-flash'), 1600);
+  const f = card.querySelector('button'); if (f) f.focus();
+  announce(partnerName(tie(tieId)) + ' is already on your list for this topic');
+}
+const listedTie = (orgId, topic) => S.ties.find(t => t.to_org === orgId && t.topic_id === topic && !['ended', 'mistake', 'declined_not_partner', 'declined_unknown'].includes(t.outcome));
 const addNewOrg = name => save(async () => {
   const id = await q(sb.rpc('add_organization', { p_name: name }), 'Adding organization');
   const topic = TOPICS[S.step - 1].id;
-  if (S.ties.some(t => t.to_org === id && t.topic_id === topic && t.source !== 'suggested')) { S.query = ''; S.results = []; return; }
+  const already = listedTie(id, topic);
+  if (already) { S.afterSave = () => goToCard(already.id); return; }
   const row = await q(sb.from('ties').insert({ response_id: S.resp.id, cycle_id: 4, from_org: S.org.id, to_org: id, topic_id: topic, source: 'added', outcome: 'added' }).select('id').single(), 'Adding partner');
   S.query = ''; S.results = []; S.ui['ed' + row.id] = { type: '', groups: [] };
   await loadTies();
+  announce(name + ' added as a new organization. Choose its type below.');
+  S.focusNext = { sel: '#pt' + row.id };
 });
 const removeAdded = id => save(async () => {
   await q(sb.from('ties').delete().eq('id', id), 'Removing partner');
@@ -366,7 +507,8 @@ const sendCorrection = id => save(async () => {
 const saveContact = (orgId, email) => save(async () => {
   email = (email || '').trim().toLowerCase();
   if (!email) return;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw new Error('That contact email does not look complete.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { S.contactErr[orgId] = email; throw Object.assign(new Error('bad email'), { userMessage: 'That contact email looks incomplete. Check it, or leave it blank: it is optional.' }); }
+  delete S.contactErr[orgId];
   await q(sb.from('partner_contacts').upsert({ org_id: orgId, response_id: S.resp.id, email }, { onConflict: 'org_id,email', ignoreDuplicates: true }), 'Saving contact');
   S.contacts[orgId] = email;
 });
@@ -376,9 +518,10 @@ const setRespField = (field, value) => save(async () => {
 });
 async function submit() {
   try {
+    S.resubmitted = S.resp.status === 'submitted';
     await q(sb.rpc('submit_survey', { p_org: S.org.id }), 'Submitting');
     await loadSurvey(S.resp.id);
-    setView('done');
+    setView('done'); focusHeading();
   } catch (e) { toast(e.message); }
 }
 let searchTimer = null;
@@ -390,11 +533,10 @@ function onSearch(value) {
     try {
       const rows = await q(sb.rpc('search_orgs', { q: value, max_results: 8 }), 'Searching');
       if (S.query !== value) return;
-      const topic = TOPICS[S.step - 1].id;
-      const taken = new Set(S.ties.filter(t => t.topic_id === topic && !['ended', 'mistake', 'declined_not_partner', 'declined_unknown'].includes(t.outcome)).map(t => t.to_org));
-      taken.add(S.org.id);
-      S.results = rows.filter(r => !taken.has(r.id)).slice(0, 6);
+      // partners already on this topic stay in the results, marked, so people can see "we already have them"
+      S.results = rows.filter(r => r.id !== S.org.id).slice(0, 6);
       renderSearchResults();
+      const n = S.results.length; announce(n ? plural(n, 'match', 'matches') + ' found' : 'No matches. You can add it as a new organization.');
     } catch (e) { toast(e.message); }
   }, 250);
 }
@@ -419,15 +561,39 @@ function pendingIn(topic) {
 }
 
 // ------------------------------------------------------------------ rendering
+// Keyboard focus survives redraws: an element is found again by its id, or by its data-* attributes.
+const FOCUS_ATTRS = ['action', 'id', 'v', 'topic', 'org', 'field', 'key', 'kind', 'row', 'change', 'input', 'blur'];
+function focusSelector(el) {
+  if (!el || el === document.body || !document.getElementById('app').contains(el)) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  const parts = FOCUS_ATTRS.filter(a => el.dataset && el.dataset[a] != null).map(a => `[data-${a}="${CSS.escape(el.dataset[a])}"]`);
+  return parts.length ? el.tagName.toLowerCase() + parts.join('') : null;
+}
+function focusHeading() { const h = document.querySelector('#app [data-focus-heading]'); if (h) h.focus({ preventScroll: true }); }
+function applyFocusNext(f) {
+  let el = null;
+  if (f.sel) el = document.querySelector(f.sel);
+  if (!el && f.afterTie) {
+    // the next card (in page order) still waiting for an answer, else this card's own controls
+    const cards = [...document.querySelectorAll('#app .card[id^="card-"]')];
+    const i = cards.findIndex(c => c.id === 'card-' + f.afterTie);
+    const next = cards.slice(i + 1).concat(cards.slice(0, Math.max(i, 0))).map(c => c.querySelector('[data-action="outcome"][data-v="kept"], [data-action="sugg"][data-v="confirmed"]')).find(Boolean);
+    el = next || (cards[i] && cards[i].querySelector('button')) || document.getElementById('ta');
+  }
+  if (el) { el.focus({ preventScroll: false }); }
+}
 function render() {
   const app = document.getElementById('app');
-  const active = document.activeElement && document.activeElement.id;
-  const caret = active && document.activeElement.selectionStart;
+  const ae = document.activeElement;
+  const sel = focusSelector(ae);
+  const caret = ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) ? ae.selectionStart : null;
   app.innerHTML = adminBar() + brand() + ({ loading: viewLoading, signin: viewSignin, check: viewCheck, pending: viewPending, choose: viewChoose, pickorg: viewPickOrg, admin: viewAdmin, home: viewHome, survey: viewSurvey, done: viewDone }[S.view] || viewLoading)();
-  if (active) { const el = document.getElementById(active); if (el) { el.focus(); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} } }
+  if (S.focusNext && !S.saving) { const f = S.focusNext; S.focusNext = null; applyFocusNext(f); return; }
+  if (sel) { let el = null; try { el = app.querySelector(sel); } catch (e) {} if (el) { el.focus({ preventScroll: true }); try { if (caret != null) el.setSelectionRange(caret, caret); } catch (e) {} } }
 }
 function renderSearchResults() { const el = document.getElementById('ta-results'); if (el) el.innerHTML = searchResultsHtml(); }
 const adminBar = () => !S.isAdmin ? '' : `<div class="adminbar" role="region" aria-label="Admin tools"><strong>Admin</strong>
+  <button class="nav" data-action="admin-tab" data-v="dashboard">Dashboard</button><button class="nav" data-action="admin-tab" data-v="people">People</button><button class="nav" data-action="admin-tab" data-v="approvals">Approvals</button><button class="nav" data-action="admin-tab" data-v="nbo">Named by others</button><button class="nav" data-action="admin-tab" data-v="settings">Settings</button>
   <label class="vh" for="adminq">Open any organization</label><input id="adminq" placeholder="Open any organization…" value="${esc(S.adminQuery)}" data-input="admin-search">
   <span class="res">${S.adminResults.map(r => `<button data-action="open-org" data-id="${r.id}">${esc(r.name)}</button>`).join('')}</span></div>`;
 const brand = () => `<div class="brand"><div><p class="brand-name">Listos California Partner Survey</p><p class="brand-sub">Sent on behalf of Listos California by Valley Vision</p></div>
@@ -435,37 +601,81 @@ const brand = () => `<div class="brand"><div><p class="brand-name">Listos Califo
 const viewLoading = () => `<div class="center"><p class="muted">Loading…</p></div>`;
 const viewSignin = () => `<div class="center"><div class="panel narrow">
   <h1>Sign in to your organization's survey</h1>
-  <p class="muted">Enter your work email. We'll email you a sign-in link, so there's no password to remember.</p>
+  <p>The yearly Listos California partner survey, run with Valley Vision and Root Change.</p>
+  <p class="muted">Enter your work email. We'll email you a 6-digit code (and a link), so there's no password to remember.</p>
   <div class="field"><label class="lbl" for="em">Work email</label>
   <input id="em" class="txt" type="email" autocomplete="email" placeholder="name@yourorganization.org" value="${esc(S.email)}" data-enter="send-link">
   ${S.emailError ? `<p class="err">${esc(S.emailError)}</p>` : ''}</div>
-  <button class="btn primary" data-action="send-link">Email me a sign-in link</button>
+  <button class="btn primary" data-action="send-link" ${S.sending ? 'disabled' : ''}>${S.sending ? 'Sending…' : 'Email me a sign-in code'}</button>
+  ${helpLine()}
   ${TEST_PASSWORD_SIGNIN ? (S.showPw ? `<div class="field" style="border-top:1px solid #E6EAE8;padding-top:16px"><label class="lbl" for="pw">Test password</label>
     <input id="pw" class="txt" type="password" autocomplete="current-password" data-enter="pw-signin">
     ${S.pwError ? `<p class="err">${esc(S.pwError)}</p>` : ''}
     <button class="btn" data-action="pw-signin">Sign in with password</button></div>` : `<button class="linkbtn small" data-action="show-pw">Team testing: sign in with a password</button>`) : ''}</div></div>`;
 const viewCheck = () => `<div class="center"><div class="panel narrow"><h1>Check your email</h1>
-  <p>We sent an email to <strong>${esc(S.email)}</strong> with a sign-in link and a code. Click the link, or type the code here.</p>
-  <div class="field"><label class="lbl" for="code">Code from the email</label>
-  <input id="code" class="txt" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" style="max-width:200px;letter-spacing:.15em;font-size:20px" data-enter="verify-code">
-  ${S.codeError ? `<p class="err">${esc(S.codeError)}</p>` : ''}</div>
+  <p>We sent an email to <strong>${esc(S.email)}</strong> with a 6-digit code. Type the code here. (On a work computer, typing the code is more reliable than clicking the link.)</p>
+  <div class="field"><label class="lbl" for="code">6-digit code from the email</label>
+  <input id="code" class="txt" inputmode="numeric" autocomplete="one-time-code" maxlength="10" value="${esc(S.codeVal || '')}" style="max-width:200px;letter-spacing:.15em;font-size:20px" data-enter="verify-code"${S.codeError ? ' aria-invalid="true" aria-describedby="code-err"' : ''}>
+  ${S.codeError ? `<p class="err" id="code-err" role="alert">${esc(S.codeError)}</p>` : ''}${S.codeNote ? `<p class="box small" role="status">${esc(S.codeNote)}</p>` : ''}</div>
   <button class="btn primary" data-action="verify-code" ${S.verifying ? 'disabled' : ''}>${S.verifying ? 'Checking…' : 'Sign in'}</button>
-  <p class="small muted">Not there after a few minutes? Check your spam folder. The code and link work once and expire after an hour.</p>
-  <div class="row"><button class="linkbtn" data-action="send-link-again">Send a new email</button><button class="linkbtn" data-action="to-signin">Use a different email</button></div></div></div>`;
-const viewPending = () => `<div class="center"><div class="panel narrow"><h1>Waiting for approval</h1>
-  <p>${S.access && S.access.personal_email ? `<strong>${esc(S.email)}</strong> is a personal email address, so a` : `We couldn't match <strong>${esc(S.email)}</strong> to an organization on our list, so a`} Listos admin needs to confirm which organization you're with. We'll email you when it's approved.</p>
-  <p class="small muted">If your organization invited you at a different address, sign in with that one instead.</p>
-  <button class="linkbtn" data-action="signout">Use a different email</button></div></div>`;
+  <p class="small muted">Not there after a few minutes? Check your spam, Junk or Quarantine folder. Got more than one email? Use the code in the newest one. Codes work once and expire after an hour.</p>
+  <div class="row"><button class="linkbtn" data-action="send-link-again" ${S.sending ? 'disabled' : ''}>${S.sending ? 'Sending…' : 'Send a new email'}</button><button class="linkbtn" data-action="to-signin">Use a different email</button></div>${helpLine()}</div></div>`;
+// People whose email didn't match an organization: let them say which one they're with
+function viewPending() {
+  const r = S.req || {};
+  const asked = r.org_name || r.requested_name;
+  if (asked && !S.editReq) return `<div class="center"><div class="panel narrow"><h1 tabindex="-1" data-focus-heading>Thanks. We've asked the Listos team to confirm</h1>
+    <p>You asked to answer for <strong>${esc(asked)}</strong>${r.org_name ? '' : ' (a new organization for our list)'}. A Listos admin will check it, then you'll get an email and can start the survey.</p>
+    ${r.invited_by ? `<p class="small muted">You said ${esc(r.invited_by)} invited you.</p>` : ''}
+    ${helpLine()}
+    <div class="row"><button class="linkbtn" data-action="req-edit">Change the organization</button><button class="linkbtn" data-action="signout">Use a different email</button></div></div></div>`;
+  const pick = S.reqPick;
+  return `<div class="center"><div class="panel narrow stack"><h1 tabindex="-1" data-focus-heading>Which organization are you with?</h1>
+    <p>${S.access && S.access.personal_email ? `<strong>${esc(S.email)}</strong> is a personal email address,` : `We couldn't match <strong>${esc(S.email)}</strong> to an organization on our list,`} so tell us which organization you're answering for. A Listos admin will confirm it and email you.</p>
+    <p class="small muted">If your organization invited you at a different email address, <button class="linkbtn small" data-action="signout">sign in with that one instead</button>.</p>
+    <div class="field"><label class="lbl" for="reqq">Your organization's name</label>
+      <input id="reqq" class="txt" autocomplete="organization" placeholder="Start typing your organization's name" value="${esc(S.reqQ)}" data-input="req-org">
+      <div id="req-results">${reqOrgResultsHtml()}</div>
+      ${pick ? `<p class="box small">You chose <strong>${esc(pick.name)}</strong>${pick.id ? '' : ' (new to our list)'}.</p>` : ''}</div>
+    <div class="field"><label class="lbl" for="reqby">Who invited you? (optional)</label>
+      <input id="reqby" class="txt" placeholder="For example, a person at Valley Vision or your county office" value="${esc(S.reqBy || '')}" data-input="req-by"></div>
+    <div class="row"><button class="btn primary" data-action="req-send" ${pick && !S.reqSending ? '' : 'disabled'}>${S.reqSending ? 'Sending…' : 'Ask to join this organization'}</button>${S.editReq ? '<button class="linkbtn" data-action="req-cancel-edit">Cancel</button>' : ''}</div>
+    ${helpLine()}</div></div>`;
+}
+function reqOrgResultsHtml() {
+  const q = (S.reqQ || '').trim();
+  if (q.length < 2 || S.reqPick) return '';
+  const nq = normName(q), close = S.reqRes.some(r => normName(r.name) === nq || normName(r.name).startsWith(nq));
+  return `<div class="results">${S.reqRes.map(r => `<button class="result" data-action="req-pick-org" data-id="${r.id}" data-name="${esc(r.name)}">${esc(r.name)}</button>`).join('')}
+    ${q.length >= 3 && !close ? `<button class="result result-new" data-action="req-pick-org" data-id="" data-name="${esc(q)}">My organization isn't listed: use "${esc(q)}"</button>` : ''}</div>`;
+}
+let reqTimer2 = null;
+function onReqOrg(v) {
+  S.reqQ = v; S.reqPick = null; clearTimeout(reqTimer2);
+  if (v.trim().length < 2) { S.reqRes = []; const el = document.getElementById('req-results'); if (el) el.innerHTML = ''; return; }
+  reqTimer2 = setTimeout(async () => {
+    try { const rows = await q(sb.rpc('search_orgs', { q: v, max_results: 6 }), 'Searching'); if (S.reqQ !== v) return; S.reqRes = rows; const el = document.getElementById('req-results'); if (el) el.innerHTML = reqOrgResultsHtml(); }
+    catch (e) { toast(e.message); }
+  }, 250);
+}
+async function sendReq() {
+  const p = S.reqPick; if (!p) return;
+  S.reqSending = true; render();
+  try {
+    S.req = await q(sb.rpc('request_organization', { p_org: p.id || null, p_name: p.id ? null : p.name, p_invited_by: S.reqBy || null }), 'Sending your request');
+    S.req.invited_by = S.reqBy || null; S.editReq = false;
+  } catch (e) { toast(e.message); }
+  S.reqSending = false; render(); focusHeading();
+}
 const viewChoose = () => `<div class="center"><div class="panel narrow"><h1>Which organization are you with?</h1>
   <p class="muted">Several organizations use your email domain. Choose yours and a Listos admin will confirm it.</p>
-  <div class="stack">${(S.access.options || []).map(o => `<button class="opt" data-action="choose-org" data-id="${o.id}">${esc(o.name)}</button>`).join('')}</div>
+  <div class="stack">${(S.access.options || []).map(o => `<button class="opt" data-action="choose-org" data-id="${o.id}" data-name="${esc(o.name)}">${esc(o.name)}</button>`).join('')}
+    <button class="opt" data-action="choose-other">My organization isn't listed</button></div>
+  ${helpLine()}
   <button class="linkbtn" data-action="signout">Use a different email</button></div></div>`;
 const viewPickOrg = () => `<div class="center"><div class="panel narrow"><h1>Choose an organization</h1>
   <p class="muted">You have access to more than one organization.</p>
   <div class="stack">${S.orgs.map(o => `<button class="opt" data-action="open-org" data-id="${o.id}">${esc(o.name)}</button>`).join('')}</div></div></div>`;
-const viewAdmin = () => `<div class="center"><div class="panel narrow"><h1>Listos admin</h1>
-  <p>You're signed in as an admin. Use the bar at the top to open any organization's page and survey.</p>
-  <p class="hint">The full admin tools (dashboard, adding people, approvals, the names switch) come in the next build. Anything you change in an organization's survey is saved to that organization.</p></div></div>`;
 
 function statusInfo() {
   const r = S.resp;
@@ -477,22 +687,31 @@ function viewHome() {
   const [st, cls] = statusInfo();
   const hasPrior = !!S.priorSummary;
   const started = S.resp && S.resp.status !== 'not_started', submitted = S.resp && S.resp.status === 'submitted';
-  const startLabel = submitted ? 'Edit your survey' : started ? 'Continue your survey' : hasPrior ? 'Start from your ' + PRIOR_LABEL + ' answers' : 'Start the survey';
+  const pr = S.progress, nextLabel = pr && pr.nextStep != null ? TOPICS[pr.nextStep - 1].label : '';
+  const startLabel = S.starting ? 'Opening your survey…' : submitted ? (S.resp.edited_after_submit ? 'Review and resubmit' : 'Review or change your answers') : started ? (nextLabel ? 'Continue: ' + nextLabel : 'Continue your survey') : hasPrior ? 'Start from your ' + PRIOR_LABEL + ' answers' : 'Start the survey';
+  const by = S.priorBy ? ' (from ' + esc(S.priorBy) + ')' : '';
+  let intro;
+  if (submitted && S.resp.edited_after_submit) intro = `<p>You changed answers after submitting on ${esc(fmtDay(S.resp.submitted_at))}. Your changes are saved. Please review and resubmit to tell us you're done.${esc(closesText())}</p>`;
+  else if (submitted) intro = `<p>Submitted on ${esc(fmtDay(S.resp.submitted_at))}. Thank you. Anyone at your organization can still make changes${S.closes ? ' until ' + esc(fmtDay(S.closes)) : ' until the survey closes'}.</p>`;
+  else if (started) intro = `<p>${pr && pr.carried ? `<span class="prog-line">${pr.done} of ${plural(pr.carried, 'partner', 'partners')} from ${PRIOR_LABEL} answered${pr.added ? ' · ' + plural(pr.added, 'new partner', 'new partners') + ' added' : ''}.</span> ` : pr && pr.added ? `<span class="prog-line">${plural(pr.added, 'partner', 'partners')} added so far.</span> ` : ''}Your answers are saved and will be included even if you don't submit. Submitting tells us they're complete.${esc(closesText())}</p>`;
+  else if (hasPrior) intro = `<p>Your organization's ${PRIOR_LABEL} answers${by} are already filled in. Tell us what has changed: confirm or update each partner, and add new ones. Updating usually takes about 10 minutes, and you can stop and come back at any time.${esc(closesText())}</p>`;
+  else intro = `<div class="about"><p><strong>About this survey.</strong> Listos California helps community groups across the state get ready for disasters. Each year, Valley Vision and Root Change map which organizations work together, so Listos can see where support is strong and where there are gaps.</p>
+      <p>${esc(S.org.name)} is part of this network, as a Listos partner or because other organizations named you as one of theirs, so we'd like to hear from you too. You'll tell us a little about your organization, then list the organizations or people you work with on five topics, such as getting emergency updates.</p>
+      <p>It takes about 15 minutes, and you can stop and come back at any time.${esc(closesText())}</p>${helpLine()}</div>`;
   return `<div class="page">
   ${S.isAdmin && !S.orgs.some(o => o.id === S.org.id) ? `<div class="box box-amber small" style="margin-bottom:16px">You're viewing this organization as a Listos admin. Changes you make are saved to its survey.</div>` : ''}
   <div class="orghead"><div><p class="eyebrow">Your organization</p><h1>${esc(S.org.name)}</h1></div><span class="${cls}">${st}</span></div>
   <div class="grid2"><div class="col-main"><div class="panel stack">
     <h2>Your ${CYCLE_LABEL} survey</h2>
-    <p>${hasPrior ? 'Your answers from last time are already filled in. Tell us what has changed: confirm or update each partner, and add new ones.' : 'It takes about 15 minutes, and you can stop and come back at any time.'}</p>
-    ${hasPrior ? `<div class="box"><strong>From your ${PRIOR_LABEL} survey:</strong> ${esc(S.priorSummary)}</div>` : ''}
-    ${submitted ? `<p class="muted">Submitted ${esc(fmtTime(S.resp.submitted_at))}. Anyone at your organization can keep editing until the survey closes.</p>` : ''}
-    ${started && !submitted ? `<p class="muted">Your answers are saved and will be included even if you don't submit. Submitting tells us they're complete.</p>` : ''}
-    <div class="row"><button class="btn primary" data-action="start">${startLabel}</button></div>
+    ${intro}
+    ${hasPrior && !started ? `<div class="box"><strong>From your ${PRIOR_LABEL} survey:</strong> ${esc(S.priorSummary)}</div>` : ''}
+    <div class="row"><button class="btn primary" data-action="start" ${S.starting ? 'disabled' : ''}>${startLabel}</button></div>
+    ${hasPrior || started ? helpLine() : ''}
     <div class="consent"><p><strong>How your answers are used.</strong> Your organization's answers go to Valley Vision and Root Change for the Listos California network study. Reports and network maps may show your organization's name and its connections. Answers are kept so you can update them in future rounds, and anyone at your organization who signs in can see and edit them.</p></div>
   </div></div>
   <div class="col-side">
     <div class="panel stack" style="gap:10px"><h3>People with access</h3>
-      ${S.people.length ? S.people.map(p => `<div class="person"><strong>${esc(p.display_name || p.email)}</strong>${p.display_name ? `<span class="small muted">${esc(p.email)}</span>` : ''}<span class="small muted">${p.last_sign_in ? 'Last signed in ' + esc(fmtTime(p.last_sign_in)) : 'Not signed in yet'}</span></div>`).join('') : '<p class="small muted">Only Listos admins so far.</p>'}
+      ${S.people.length ? S.people.map(p => `<div class="person"><strong>${esc(p.display_name || p.email)}</strong>${p.display_name ? `<span class="small muted">${esc(p.email)}</span>` : ''}<span class="small muted">${p.last_sign_in ? 'Last signed in ' + esc(fmtTime(p.last_sign_in)) : 'Not signed in to the new survey yet'}</span></div>`).join('') : '<p class="small muted">Only Listos admins so far.</p>'}
       <p class="small muted">Anyone at your organization can edit. Every change is logged.</p></div>
     <div class="panel stack" style="gap:8px"><h3>Recent changes</h3>
       ${S.log.length ? S.log.map(l => `<div class="logitem"><span class="logtime">${esc(l.t)}</span><span><strong>${esc(l.who)}</strong> ${esc(l.text)}</span></div>`).join('') : '<p class="small muted">No changes yet.</p>'}</div>
@@ -505,16 +724,26 @@ function viewSurvey() {
   const nextLabel = S.step < 7 ? 'Next' : (S.resp.status === 'submitted' ? 'Resubmit survey' : 'Submit survey');
   return `<div class="page">
   <div class="orghead survey-head"><div><p class="eyebrow">${esc(S.org.name)}</p><h1>${CYCLE_LABEL} Partner Survey</h1></div>
-    <div class="row"><span class="small muted" aria-live="polite">${savedText}</span><button class="btn sm" data-action="go-home">Back to organization page</button></div></div>
+    <div class="row"><span class="small muted" id="savestate">${S.saveFailed && !S.saving ? 'Not saved: check your connection' : savedText}</span><button class="btn sm" data-action="go-home">Back to organization page</button></div></div>
   <section class="content">
-    <div class="progress"><div class="row" style="justify-content:space-between"><p class="small muted">Section ${S.step + 1} of 8</p>
+    <div class="progress"><div class="row" style="justify-content:space-between"><p class="small muted" tabindex="-1" data-focus-heading>Section ${S.step + 1} of 8: ${esc(STEPS[S.step])}</p>
       <div class="row" style="gap:8px"><label class="small muted" for="jump">Go to</label>
-      <select id="jump" class="txt jump" data-change="jump">${STEPS.map((s, i) => `<option value="${i}"${i === S.step ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div></div>
+      <select id="jump" class="txt jump">${STEPS.map((s, i) => `<option value="${i}"${i === S.step ? ' selected' : ''}>${esc(s + stepNote(i))}</option>`).join('')}</select>
+      <button class="btn sm" data-action="jump-go">Go</button></div></div>
       <div class="bar" aria-hidden="true"><div class="bar-fill" style="width:${Math.round((S.step + 1) / 8 * 100)}%"></div></div></div>
     ${body}
     <div class="navrow"><div>${S.step > 0 ? '<button class="btn" data-action="back">Back</button>' : ''}</div><button class="btn primary" data-action="next">${nextLabel}</button></div>
   </section></div>`;
 }
+// progress shown in the Go to menu: "(3 of 7 answered)" for topics with last year's partners
+function stepNote(i) {
+  if (i < 1 || i > 5) return '';
+  const id = TOPICS[i - 1].id, c = S.ties.filter(t => t.topic_id === id && t.source === 'carried');
+  if (!c.length) { const a = S.ties.filter(t => t.topic_id === id && t.source === 'added').length; return a ? ' (' + a + ' added)' : ''; }
+  const d = c.filter(t => t.outcome !== 'not_confirmed').length;
+  return d === c.length ? ' (done)' : ' (' + d + ' of ' + c.length + ' answered)';
+}
+function goStep(n) { S.step = n; S.query = ''; S.results = []; rememberStep(); render(); window.scrollTo(0, 0); focusHeading(); }
 const chip = (label, on, action, attrs, full) => `<button class="chip${on ? ' chip-on' : full ? ' chip-full' : ''}" aria-pressed="${on}" data-action="${action}" ${attrs}>${esc(label)}</button>`;
 function chipField(title, field, options, max, help) {
   const vals = S.profile[field] || [];
@@ -534,12 +763,12 @@ function profileHtml() {
   <div class="field"><h3>Counties your organization serves</h3>
     <div class="chips">${(p.counties || []).map(c => `<span class="county">${esc(c)}<button aria-label="Remove ${esc(c)}" data-action="rm-county" data-v="${esc(c)}">×</button></span>`).join('')}</div>
     <label class="lbl" for="addcounty">Add a county</label>
-    <select id="addcounty" class="txt" style="max-width:360px" data-change="add-county"><option value="">Choose a county</option>${COUNTIES.filter(c => !(p.counties || []).includes(c)).map(c => `<option>${esc(c)}</option>`).join('')}</select></div>
+    <div class="row"><select id="addcounty" class="txt" style="max-width:300px"><option value="">Choose a county</option>${COUNTIES.filter(c => !(p.counties || []).includes(c)).map(c => `<option>${esc(c)}</option>`).join('')}</select><button class="btn sm" data-action="add-county">Add county</button></div></div>
   ${chipField('Languages your organization serves', 'languages', LANGS, 0, '')}
   ${chipField('Groups you work with', 'groups_served', GROUPS, 3, 'If you work with several groups regularly.')}
   ${chipField('Racial and ethnic communities you primarily work with', 'communities', COMMS, 3, '')}
   ${chipField("Your organization's greatest strengths around campaigning", 'strengths', STRENGTHS, 3, '')}
-  <div class="field"><label class="lbl" for="role" style="font-size:16px">What is your organizational role?</label>
+  <div class="field"><label class="lbl" for="role" style="font-size:16px">Your role at ${esc(S.org.name)} (the person filling this in)</label>
     <select id="role" class="txt" style="max-width:420px" data-change="role"><option value="">Choose a role</option>${ROLES.map(r => `<option value="${esc(r)}"${p.org_role === r || (roleIsOther && r.startsWith('Other')) ? ' selected' : ''}>${esc(r.replace(' - Write In (Required)', ''))}</option>`).join('')}</select>
     ${p.org_role && p.org_role.startsWith('Other') || roleIsOther ? `<label class="lbl" for="roleother">Your role</label><input id="roleother" class="txt" style="max-width:420px" value="${esc(roleIsOther ? p.org_role.replace(/^Other: /, '') : '')}" data-blur="role-other">` : ''}
   </div>`;
@@ -560,7 +789,7 @@ function cardHtml(t) {
       <button class="btn sm" data-action="outcome" data-id="${t.id}" data-v="mistake">This was entered by mistake</button>
       <button class="linkbtn" data-action="cancel-rm" data-id="${t.id}">Cancel</button></div></div>`;
     else if (t.outcome === 'not_confirmed') body = `<div class="ask"><p class="ask-q">Do you still work with them on this?</p><div class="row">
-      <button class="btn sm primary" data-action="outcome" data-id="${t.id}" data-v="kept">Yes, still partners</button>
+      <button class="btn sm" data-action="outcome" data-id="${t.id}" data-v="kept">Yes, still partners</button>
       <button class="btn sm" data-action="start-rm" data-id="${t.id}">No, not anymore</button>
       <button class="btn sm" data-action="outcome" data-id="${t.id}" data-v="unsure">Not sure</button></div>
       <div><button class="linkbtn" data-action="start-co" data-id="${t.id}">Suggest a correction to their details</button></div></div>`;
@@ -569,7 +798,7 @@ function cardHtml(t) {
     if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', '', 'Save details');
     else body = contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this partner</button></div>`;
   }
-  return `<div class="card${dim ? ' card-dim' : ''}"><div class="card-top"><div><p class="card-name">${esc(nm)}</p><p class="card-meta">${esc(meta)}</p><p class="card-origin">${esc(origin)}</p></div>
+  return `<div class="card${dim ? ' card-dim' : ''}" id="card-${t.id}"><div class="card-top"><div><p class="card-name">${esc(nm)}</p><p class="card-meta">${esc(meta)}</p><p class="card-origin">${esc(origin)}</p></div>
     ${pill ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</div>${body}</div>`;
 }
 function detailsEditor(id, kind, note, label) {
@@ -582,8 +811,10 @@ function detailsEditor(id, kind, note, label) {
     <div class="row"><button class="btn sm primary" data-action="${kind === 'co' ? 'send-co' : 'save-ed'}" data-id="${id}">${label}</button>${kind === 'co' ? `<button class="linkbtn" data-action="cancel-co" data-id="${id}">Cancel</button>` : ''}</div></div>`;
 }
 function contactField(orgId) {
+  const bad = S.contactErr[orgId];
   return `<div class="field"><label class="lbl" for="ct${orgId}">Their contact email (optional)</label>
-    <input id="ct${orgId}" class="txt" style="max-width:420px" type="email" placeholder="name@theirorganization.org" value="${esc(S.contacts[orgId] || '')}" data-blur="contact" data-org="${orgId}">
+    <input id="ct${orgId}" class="txt" style="max-width:420px" type="email" placeholder="name@theirorganization.org" value="${esc(bad || S.contacts[orgId] || '')}" data-blur="contact" data-org="${orgId}"${bad ? ` aria-invalid="true" aria-describedby="cte${orgId}"` : ''}>
+    ${bad ? `<p class="err" id="cte${orgId}">This email looks incomplete. Check it, or leave it blank: it is optional.</p>` : ''}
     <p class="small muted">Helps Valley Vision invite them to the survey. We won't share it.</p></div>`;
 }
 function suggestionHtml(topic, item) {
@@ -598,25 +829,34 @@ function suggestionHtml(topic, item) {
     <button class="btn sm amber" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="confirmed">Yes, we work together</button>
     <button class="btn sm" data-action="sugg-no" data-key="${key}">No</button></div></div>`;
   else body = (item.answer === 'confirmed' ? contactField(item.org_id) : '') + `<div><button class="linkbtn" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="">Undo</button></div>`;
-  return `<div class="card card-sug${item.answer && item.answer !== 'confirmed' ? ' card-dim' : ''}"><div class="card-top"><div><p class="card-name">${esc(item.name)}</p>
+  return `<div class="card card-sug${item.answer && item.answer !== 'confirmed' ? ' card-dim' : ''}" id="card-s${topic}${item.org_id}"><div class="card-top"><div><p class="card-name">${esc(item.name)}</p>
     <p class="card-meta">Named your organization as a partner for this topic in ${PRIOR_LABEL}</p><p class="card-origin">Suggested from their ${PRIOR_LABEL} answers</p></div>
     ${pill ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</div>${body}</div>`;
 }
+const normName = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const LISTED_WORDS = { kept: 'Still partners', unsure: 'Not sure', not_confirmed: 'Waiting for your answer', added: 'Added', confirmed: 'Confirmed' };
 function searchResultsHtml() {
   const q = S.query.trim();
   if (q.length < 2) return '';
-  const exact = S.results.some(r => r.name.toLowerCase() === q.toLowerCase());
-  const canNew = q.length >= 3 && !exact;
+  const nq = normName(q), topic = S.step >= 1 && S.step <= 5 ? TOPICS[S.step - 1].id : null;
+  // only offer "add as new" when nothing found already starts with (or is) what was typed
+  const close = S.results.some(r => { const n = normName(r.name); return n === nq || n.startsWith(nq) || n.replace(/ /g, '') === nq.replace(/ /g, ''); });
+  const canNew = q.length >= 3 && !close;
   if (!S.results.length && !canNew) return '';
-  return `<div class="results">${S.results.map(r => `<button class="result" data-action="add-org" data-id="${r.id}">${esc(r.name)}</button>`).join('')}
-    ${canNew ? `<button class="result result-new" data-action="add-new">${S.results.length ? 'None of these? Add' : 'Add'} "${esc(q)}" as a new organization</button>` : ''}</div>`;
+  return `<div class="results">${S.results.map(r => {
+      const t = topic && listedTie(r.id, topic);
+      return t ? `<button class="result result-listed" data-action="goto-card" data-id="${t.id}">${esc(r.name)}<small>Already on your list for this topic (${esc(LISTED_WORDS[t.outcome] || 'listed')}). Show it</small></button>`
+               : `<button class="result" data-action="add-org" data-id="${r.id}">${esc(r.name)}</button>`;
+    }).join('')}
+    ${canNew ? `<button class="result result-new" data-action="add-new">${S.results.length ? 'None of these? Add' : 'Add'} "${esc(q)}" as a new partner</button>` : ''}</div>`;
 }
 function topicHtml(topic) {
   const carried = S.ties.filter(t => t.topic_id === topic.id && t.source === 'carried');
   const added = S.ties.filter(t => t.topic_id === topic.id && t.source === 'added');
   const items = sugItems(topic.id);
   let h = `<div class="spotlight"><p class="eyebrow" style="color:#084C49">Topic ${S.step} of 5 · ${esc(topic.label)}</p><h2 class="spot-q">${esc(topic.q)}</h2></div>`;
-  if (carried.length) h += `<div class="sechead"><h3>Partners from your ${PRIOR_LABEL} survey</h3><p class="small muted">Tell us whether you still work with each one. A partner only carries forward if you say yes. If you weren't here last year, it's fine to say Not sure.</p></div>` + carried.map(cardHtml).join('');
+  if (carried.length) { const d = carried.filter(t => t.outcome !== 'not_confirmed').length;
+    h += `<div class="sechead"><h3>Partners from your ${PRIOR_LABEL} survey <span class="small muted" style="font-weight:400">· ${d} of ${carried.length} answered</span></h3><p class="small muted">Do you still work with each one? We only keep a partner on your list if you say Yes. If you weren't here last year, it's fine to say Not sure.</p></div>` + carried.map(cardHtml).join(''); }
   if (S.sugg && S.sugg.names_shown && items.length) h += `<div class="sechead"><h3>Organizations that named you</h3><p class="small muted">These organizations named you as a partner for this topic. Do you work with them?</p></div>` + items.map(i => suggestionHtml(topic.id, i)).join('');
   else if (sugCount(topic.id)) h += `<div class="box box-amber">${plural(sugCount(topic.id), 'organization', 'organizations')} named you as a partner for this topic in ${PRIOR_LABEL}.</div>`;
   if (added.length) h += `<div class="sechead"><h3>Added this time</h3></div>` + added.map(cardHtml).join('');
@@ -644,26 +884,440 @@ const closingHtml = () => `<div class="field"><p class="eyebrow">Last questions<
   <div class="field"><h3>Would you be willing to take part in a follow-up interview?</h3>
     <p class="small muted">To share more about your organization's experience with topics in this survey, such as neighborhood block parties, summits or networking. If yes, we'll reach out at your email.</p>
     ${radio('interview', 'yes', 'Yes, feel free to reach out!')}${radio('interview', 'no', 'No, thank you.')}</div>`;
+// The review lists names, topic by topic, so people can check what they're sending. Works at any width.
 function reviewHtml() {
-  let pending = 0;
-  const rows = TOPICS.map(t => {
+  let pending = 0, listed = 0;
+  const names = (ts, mark) => ts.map(x => esc(partnerName(x)) + (mark && x.partner && x.partner.needs_review ? ' (new)' : '')).join(', ');
+  const blocks = TOPICS.map((t, i) => {
     const ts = S.ties.filter(x => x.topic_id === t.id);
-    const n = f => String(ts.filter(f).length);
-    const nb = ((S.bar[t.id] || {}).choices || []).length;
-    const p = pendingIn(t.id); pending += p;
-    return `<div class="tr" role="row"><span role="cell">${esc(t.label)}</span><span role="cell">${n(x => x.source === 'carried' && x.outcome === 'kept')}</span><span role="cell">${n(x => x.outcome === 'ended')}</span><span role="cell">${n(x => x.outcome === 'unsure')}</span><span role="cell">${p}</span><span role="cell">${n(x => x.source === 'added')}</span><span role="cell">${n(x => x.source === 'suggested' && x.outcome === 'confirmed')}</span><span role="cell">${nb ? nb + ' chosen' : '–'}</span></div>`;
+    const grp = f => ts.filter(f);
+    const kept = grp(x => x.source === 'carried' && x.outcome === 'kept'), ended = grp(x => x.outcome === 'ended'), mistake = grp(x => x.outcome === 'mistake'),
+      unsure = grp(x => x.outcome === 'unsure'), open = grp(x => x.source === 'carried' && x.outcome === 'not_confirmed'),
+      added = grp(x => x.source === 'added'), conf = grp(x => x.source === 'suggested' && x.outcome === 'confirmed');
+    const sugOpen = S.sugg && S.sugg.names_shown ? sugItems(t.id).filter(s => !s.answer).length : 0;
+    pending += open.length + sugOpen;
+    listed += kept.length + unsure.length + added.length + conf.length;
+    const lines = [];
+    if (kept.length) lines.push(`<b>Still partners:</b> ${names(kept)}`);
+    if (added.length) lines.push(`<b>Added:</b> ${names(added, true)}`);
+    if (conf.length) lines.push(`<b>Confirmed (they named you):</b> ${names(conf)}`);
+    if (unsure.length) lines.push(`<b>Not sure:</b> ${names(unsure)}`);
+    if (ended.length) lines.push(`<b>No longer partners:</b> ${names(ended)}`);
+    if (mistake.length) lines.push(`<b>Removed (entered by mistake):</b> ${names(mistake)}`);
+    if (open.length || sugOpen) lines.push(`<b>No answer yet:</b> ${open.length ? names(open) : ''}${open.length && sugOpen ? ', and ' : ''}${sugOpen ? plural(sugOpen, 'organization that named you', 'organizations that named you') : ''}`);
+    if (!lines.length) lines.push(`<span class="muted">You haven't listed anyone for this topic. That's fine if you don't work with anyone on it.</span>`);
+    const bar = ((S.bar[t.id] || {}).choices || []).map(k => k === 'other' && S.bar[t.id].other_text ? 'Other: ' + S.bar[t.id].other_text : BARRIER_LABEL[k] || k);
+    if (bar.length) lines.push(`<b>What makes it hard:</b> ${esc(bar.join('; '))}`);
+    return `<div class="rvt"><h3>${esc(t.label)} <button class="linkbtn" data-action="goto-step" data-v="${i + 1}" aria-label="Edit ${esc(t.label)}">Edit</button></h3>${lines.map(l => `<p class="rvl">${l}</p>`).join('')}</div>`;
   }).join('');
-  const p = S.profile;
+  const p = S.profile, n = (arr, one, many) => plural((arr || []).length, one, many);
+  const over = (p.groups_served || []).length > 3 || (p.communities || []).length > 3 || (p.strengths || []).length > 3;
+  const emptyProfile = !p.home_county && !(p.counties || []).length && !(p.languages || []).length && !(p.groups_served || []).length;
   return `<div class="field"><p class="eyebrow">Review</p><h2>Review and submit</h2>
-    <p class="muted">Here's what your organization is submitting. Your answers are already saved; submitting tells us they're complete. You can come back and change them until the survey closes.</p></div>
-  <div class="tablewrap"><div class="tbl" role="table" aria-label="Summary by topic">
-    <div class="tr th" role="row"><span role="columnheader">Topic</span><span role="columnheader">Still partners</span><span role="columnheader">Ended</span><span role="columnheader">Not sure</span><span role="columnheader">No answer yet</span><span role="columnheader">Added</span><span role="columnheader">Confirmed suggestions</span><span role="columnheader">Barriers</span></div>${rows}</div></div>
-  <p class="small muted">Organization profile: ${p.home_county ? 'based in ' + esc(p.home_county) + ', ' : ''}${(p.counties || []).length} counties, ${(p.languages || []).length} languages, ${(p.groups_served || []).length} groups, ${(p.communities || []).length} communities, ${(p.strengths || []).length} strengths.</p>
-  ${pending ? `<div class="box box-amber">${plural(pending, 'partner has', 'partners have')} no answer yet. You can still submit: they'll be recorded as not confirmed, which is different from saying the partnership ended. Use Go to to finish them.</div>` : ''}`;
+    <p class="muted">Here's what ${esc(S.org.name)} is submitting. Your answers are already saved; submitting tells us they're complete. You can come back and change them${S.closes ? ' until ' + esc(fmtDay(S.closes)) : ' until the survey closes'}.</p></div>
+  ${listed === 0 ? `<div class="box box-amber" role="status"><strong>You haven't listed any partners yet.</strong> Go back and add the organizations or people you work with on each topic. If you really work with no one on these topics, you can still send.</div>` : ''}
+  <div class="rv">${blocks}</div>
+  <div class="rvt"><h3>About your organization <button class="linkbtn" data-action="goto-step" data-v="0" aria-label="Edit About your organization">Edit</button></h3>
+    <p class="rvl">${p.home_county ? 'Based in ' + esc(p.home_county) + ' · ' : ''}${n(p.counties, 'county', 'counties')} served · ${n(p.languages, 'language', 'languages')} · ${n(p.groups_served, 'group', 'groups')} · ${n(p.communities, 'community', 'communities')} · ${n(p.strengths, 'strength', 'strengths')}${p.org_role ? ' · Your role: ' + esc(p.org_role.replace(/^Other: /, '').replace(' - Write In (Required)', '')) : ''}</p>
+    ${emptyProfile ? '<p class="rvl muted">Nothing filled in yet. These questions are optional, but they help us understand your work.</p>' : ''}
+    ${over ? '<p class="rvl" style="color:#6E3506">Some lists have more than 3 choices. Please narrow them to your top 3.</p>' : ''}</div>
+  ${pending ? `<div class="box box-amber">${plural(pending, 'partner has', 'partners have')} no answer yet. You can still submit: they'll be recorded as not confirmed, which is different from saying the partnership ended. Use the Edit links above to finish them.</div>` : ''}`;
 }
-const viewDone = () => `<div class="center"><div class="panel narrow"><h1>Thank you. Your survey is submitted.</h1>
-  <p>Anyone at ${esc(S.org.name)} can come back and update it until the survey closes. After that, these answers become your starting point next time.</p>
+const viewDone = () => `<div class="center"><div class="panel narrow"><h1 tabindex="-1" data-focus-heading>${S.resubmitted ? 'Thank you. Your update is submitted.' : 'Thank you. Your survey is submitted.'}</h1>
+  <p>Anyone at ${esc(S.org.name)} can come back and update it${S.closes ? ' until ' + esc(fmtDay(S.closes)) : ' until the survey closes'}. After that, these answers become your starting point next time.</p>
+  ${helpLine()}
   <button class="btn primary" data-action="go-home">Back to your organization page</button></div></div>`;
+
+// ------------------------------------------------------------------ admin: dashboard and invitations
+const BARRIER_LABEL = Object.fromEntries([].concat(BARRIER_CORE, ...Object.values(BARRIER_TOPIC).map(t => t.extra), [['other', 'Other']]));
+const A = { tab: 'dashboard', dash: null, dashErr: '', dashLoading: false, ctyAll: false,
+  inv: { text: '', rows: null, matching: false, creating: false, result: null, err: '', search: {}, searchRes: {} },
+  people: null, peopleQ: '', peopleLoading: false };
+
+async function openAdmin(tab) {
+  A.tab = tab || A.tab; setView('admin');
+  if (A.tab === 'dashboard' && !A.dash) loadDash();
+  if (A.tab === 'people' && !A.people) loadPeople();
+  if (A.tab === 'approvals') loadReqs();
+  if (A.tab === 'nbo') loadOq();
+  if (A.tab === 'settings') loadSettings();
+}
+async function loadDash() {
+  A.dashLoading = true; A.dashErr = ''; render();
+  try { A.dash = await q(sb.rpc('admin_dashboard'), 'Loading the dashboard'); if (!A.oq) sb.rpc('admin_outreach_queue').then(r => { if (r.data) { A.oq = r.data; render(); } }); }
+  catch (e) { A.dashErr = e.message; }
+  A.dashLoading = false; render();
+}
+async function loadPeople() {
+  A.peopleLoading = true; render();
+  try { A.people = await q(sb.rpc('admin_people', { p_search: A.peopleQ.trim() || null, p_limit: 500 }), 'Loading people'); }
+  catch (e) { toast(e.message); A.people = []; }
+  A.peopleLoading = false; render();
+}
+
+// ---- parsing pasted or uploaded lists
+function splitLine(line, delim) {
+  if (delim === '\t') return line.split('\t').map(s => s.trim());
+  const out = []; let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') inQ = false; else cur += ch; }
+    else if (ch === '"') inQ = true; else if (ch === delim) { out.push(cur.trim()); cur = ''; } else cur += ch;
+  }
+  out.push(cur.trim()); return out;
+}
+function parseList(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim());
+  if (!lines.length) return [];
+  const delim = lines.some(l => l.includes('\t')) ? '\t' : lines.some(l => l.includes(',')) ? ',' : ';';
+  let rows = lines.map(l => splitLine(l, delim));
+  let col = null;
+  const head = rows[0].map(h => h.toLowerCase());
+  if (head.some(h => /e-?mail/.test(h))) {
+    col = { email: head.findIndex(h => /e-?mail/.test(h)),
+      org: head.findIndex(h => /(org|agency|company|employer|affiliation)/.test(h)),
+      county: head.findIndex(h => /county/.test(h)),
+      name: head.findIndex(h => /name/.test(h) && !/(org|agency|company)/.test(h)),
+      first: head.findIndex(h => /^first/.test(h)), last: head.findIndex(h => /^last/.test(h)) };
+    rows = rows.slice(1);
+  }
+  return rows.map(cells => {
+    if (col) {
+      const nm = col.name >= 0 ? cells[col.name] : [col.first >= 0 ? cells[col.first] : '', col.last >= 0 ? cells[col.last] : ''].join(' ').trim();
+      return { email: (cells[col.email] || '').trim(), name: nm || '', org: col.org >= 0 ? cells[col.org] || '' : '', county: col.county >= 0 ? cells[col.county] || '' : '' };
+    }
+    const ei = cells.findIndex(c => /@/.test(c)), rest = cells.filter((c, i) => i !== ei && c);
+    return { email: ei >= 0 ? cells[ei] : '', name: rest[0] || '', org: rest[1] || '', county: rest[2] || '' };
+  }).filter(r => r.email || r.org);
+}
+async function matchInvites() {
+  const parsed = parseList(A.inv.text);
+  if (!parsed.length) { A.inv.err = 'Paste at least one line with an email address.'; return render(); }
+  if (parsed.length > 1000) { A.inv.err = 'That is more than 1,000 people. Split the list and add it in parts.'; return render(); }
+  A.inv.err = ''; A.inv.matching = true; A.inv.result = null; render();
+  try {
+    const out = [];
+    for (let i = 0; i < parsed.length; i += 200) {
+      const chunk = parsed.slice(i, i + 200);
+      const res = await q(sb.rpc('admin_match_invites', { p_rows: chunk.map(r => ({ email: r.email, name: r.name, org: r.org })) }), 'Matching organizations');
+      res.forEach((m, j) => out.push(Object.assign({}, chunk[j], m)));
+    }
+    A.inv.rows = out.map(r => {
+      const top = r.candidates[0];
+      let choice = 'skip';
+      if (top && top.score >= 0.6) choice = top.id;
+      else if (r.org && r.org.trim().length >= 3) choice = 'new';
+      // anything short of a near-certain match, and any personal email, waits for a person to check it
+      const needsCheck = (choice === (top && top.id) && top.score < 0.9) || (r.personal_email && choice !== 'skip');
+      return Object.assign(r, { choice, needsCheck, chosenName: top && choice === top.id ? top.name : '' });
+    });
+    // the same email twice in the pasted list: keep the first, hold the rest
+    const seen = {};
+    A.inv.rows.forEach((r, i) => { const e = (r.email || '').toLowerCase(); if (!e) return; if (seen[e] != null) { r.dupOf = seen[e] + 1; r.choice = 'skip'; r.needsCheck = false; } else seen[e] = i; });
+  } catch (e) { A.inv.err = e.message; }
+  A.inv.matching = false; render();
+}
+function rowState(r) {
+  if (!r.valid_email) return ['bad', 'Email looks incomplete'];
+  if (r.dupOf) return ['dup', 'Same email as row ' + r.dupOf + ': not invited twice'];
+  if (r.choice === 'skip') return ['need', 'Needs an organization'];
+  if (r.choice === 'new') return ['new', 'New organization'];
+  const c = r.candidates.find(x => x.id === r.choice);
+  if (r.invited_to.length && c && r.invited_to.includes(c.name)) return ['dup', 'Already invited'];
+  if (r.needsCheck) return ['check', r.personal_email ? 'Personal email: check before inviting' : 'Check: ' + (c ? c.how : 'match')];
+  if (!c) return ['ok', 'Chosen'];
+  return ['ok', c.score >= 0.9 ? 'Matched by ' + c.how : 'Checked'];
+}
+const invReady = r => r.valid_email && r.choice !== 'skip' && !r.needsCheck && !r.dupOf;
+async function createInvites() {
+  const rows = (A.inv.rows || []).filter(invReady);
+  if (!rows.length) return;
+  A.inv.creating = true; render();
+  try {
+    const payload = rows.map(r => r.choice === 'new'
+      ? { email: r.email, display_name: r.name, new_org_name: r.org, county: COUNTIES.find(c => c.toLowerCase() === (r.county || '').replace(/ county$/i, '').trim().toLowerCase()) || '' }
+      : { email: r.email, display_name: r.name, org_id: r.choice });
+    A.inv.result = await q(sb.rpc('admin_create_invites', { p_rows: payload }), 'Creating invitations');
+    A.inv.rows = null; A.inv.text = ''; A.dash = null;
+  } catch (e) { A.inv.err = e.message; }
+  A.inv.creating = false; render(); loadPeople();
+}
+let invSearchTimer = null;
+function invSearch(i, value) {
+  A.inv.search[i] = value; clearTimeout(invSearchTimer);
+  if (value.trim().length < 2) { A.inv.searchRes[i] = []; return renderInvResults(i); }
+  invSearchTimer = setTimeout(async () => {
+    try { A.inv.searchRes[i] = await q(sb.rpc('admin_search_orgs', { q: value, max_results: 6 }), 'Searching'); renderInvResults(i); }
+    catch (e) { toast(e.message); }
+  }, 250);
+}
+function renderInvResults(i) { const el = document.getElementById('invres-' + i); if (el) el.innerHTML = invResultsHtml(i); }
+const invResultsHtml = i => (A.inv.searchRes[i] || []).map(o => `<button class="result" data-action="inv-pick" data-row="${i}" data-id="${o.id}" data-name="${esc(o.name)}">${esc(o.name)}${o.county ? ` <span class="muted small">· ${esc(o.county)}</span>` : ''}</button>`).join('');
+let peopleTimer = null;
+function onPeopleSearch(v) { A.peopleQ = v; clearTimeout(peopleTimer); peopleTimer = setTimeout(loadPeople, 350); }
+
+// ---- views
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+function viewAdmin() {
+  return `<div class="page admin">
+    <div class="orghead"><div><p class="eyebrow">Listos admin</p><h1>${({ dashboard: CYCLE_LABEL + ' survey progress', people: 'People and invitations', approvals: 'Waiting for approval', nbo: 'Named by others: outreach', settings: 'Settings' })[A.tab]}</h1></div>
+      <div class="atabs" role="tablist">
+        <button class="atab" role="tab" aria-selected="${A.tab === 'dashboard'}" data-action="admin-tab" data-v="dashboard">Dashboard</button>
+        <button class="atab" role="tab" aria-selected="${A.tab === 'people'}" data-action="admin-tab" data-v="people">People and invitations</button>
+        <button class="atab" role="tab" aria-selected="${A.tab === 'approvals'}" data-action="admin-tab" data-v="approvals">Approvals${A.dash && A.dash.people.pending_requests ? `<span class="badge">${A.dash.people.pending_requests}</span>` : ''}</button>
+        <button class="atab" role="tab" aria-selected="${A.tab === 'nbo'}" data-action="admin-tab" data-v="nbo">Named by others${A.oq && A.oq.counts && A.oq.counts.ready ? `<span class="badge">${A.oq.counts.ready}</span>` : ''}</button>
+        <button class="atab" role="tab" aria-selected="${A.tab === 'settings'}" data-action="admin-tab" data-v="settings">Settings</button>
+      </div></div>
+    ${testBanner()}
+    ${({ dashboard: dashHtml, people: peopleHtml, approvals: reqsHtml, nbo: nboHtml, settings: settingsHtml }[A.tab] || dashHtml)()}</div>`;
+}
+const SURVEY_URL = () => location.origin + location.pathname;
+// shown on every admin tab while the team testing password is on
+const testBanner = extra => !TEST_PASSWORD_SIGNIN ? '' : `<div class="testbanner" role="alert"><span><strong>Testing password sign-in is ON.</strong> Anyone with the shared test password can sign in and see answers. Turn it off before you give partners access.${extra ? ' ' + esc(extra) : ''}</span><button class="btn sm" data-action="test-off">Turn it off now</button></div>`;
+function dashHtml() {
+  const d = A.dash;
+  if (A.dashErr) return `<div class="panel stack"><p class="err">${esc(A.dashErr)}</p><div><button class="btn sm" data-action="dash-refresh">Try again</button></div></div>`;
+  if (!d) return `<div class="panel"><p class="muted">Loading the dashboard…</p></div>`;
+  const r = d.responses, t = d.ties, p = d.people;
+  const tile = (n, label, sub) => `<div class="tile"><b>${n}</b><span>${label}</span>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const seg = [['kept', 'Still partners', 'var(--a-keep)'], ['ended', 'Ended', 'var(--a-end)'], ['mistake', 'Entered by mistake', 'var(--a-mis)'], ['unsure', 'Not sure', 'var(--a-uns)'], ['unanswered', 'No answer yet', 'var(--a-none)']];
+  const answeredBase = seg.reduce((n, s) => n + (t[s[0]] || 0), 0);
+  const counties = d.counties.filter(c => A.ctyAll ? (c.prior || c.invited || c.started) : c.deep)
+    .sort((a, b) => (b.deep - a.deep) || (b.prior - a.prior) || a.county.localeCompare(b.county));
+  return `<div class="stack">
+    <div class="row" style="justify-content:space-between"><p class="muted small">${d.cycle.opens ? 'Open ' + esc(d.cycle.opens) + (d.cycle.closes ? ' to ' + esc(d.cycle.closes) : '') + ' · ' : ''}Names of organizations that named a respondent are ${d.show_names ? '<b>shown</b>' : '<b>hidden</b> (counts only)'}.</p>
+      <button class="btn sm" data-action="dash-refresh" ${A.dashLoading ? 'disabled' : ''}>${A.dashLoading ? 'Refreshing…' : 'Refresh'}</button></div>
+    <section class="tiles" aria-label="Headline numbers">
+      ${tile(r.submitted, 'surveys submitted', r.edited_after_submit ? r.edited_after_submit + ' updated since' : '')}
+      ${tile(r.saved, 'saved, not submitted', 'answers kept even if never submitted')}
+      ${tile(r.prior_respondents_back + ' <i>of ' + r.prior_respondents + '</i>', d.prior_label + ' respondents back', pct(r.prior_respondents_back, r.prior_respondents))}
+      ${tile(p.invited, 'people given access', p.invited_orgs + ' organizations · no emails sent yet')}
+      ${tile(p.signed_in, 'people signed in', p.orgs_with_access + ' organizations with access' + (p.pending_requests ? ' · ' + p.pending_requests + ' waiting for approval' : ''))}
+    </section>
+    <div class="grid2">
+      <section class="panel stack col-main" aria-label="Partnerships">
+        <h2>Partnerships</h2>
+        <div class="kv"><b>${t.active}</b><span>partnerships named so far, with ${t.active_partners} different organizations</span></div>
+        <div class="stack" style="gap:8px"><h3>Last year's partners (${t.carried} carried forward)</h3>
+          ${answeredBase ? `<div class="sbar" role="img" aria-label="${seg.map(s => s[1] + ' ' + (t[s[0]] || 0)).join(', ')}">${seg.filter(s => t[s[0]]).map(s => `<i style="flex:${t[s[0]]};background:${s[2]}" title="${s[1]}: ${t[s[0]]}"></i>`).join('')}</div>` : '<p class="muted small">None answered yet.</p>'}
+          <div class="legend">${seg.map(s => `<span><i style="background:${s[2]}"></i>${s[1]} <b>${t[s[0]] || 0}</b></span>`).join('')}</div>
+          <p class="small muted">"No answer yet" counts partners in surveys that have been opened but not answered for that partner. Unopened surveys are not counted.</p></div>
+        <div class="kvrow">
+          <div class="kv"><b>${t.added}</b><span>new partners added</span></div>
+          <div class="kv"><b>${t.suggested_confirmed}</b><span>suggestions confirmed</span></div>
+          <div class="kv"><b>${t.suggested_declined}</b><span>suggestions declined</span></div>
+          <div class="kv"><b>${d.new_orgs}</b><span>new organizations entered by respondents</span></div>
+        </div>
+      </section>
+      <section class="panel stack col-side" aria-label="Recent activity">
+        <h2>Recent activity</h2>
+        ${d.recent.length ? d.recent.map(x => `<button class="recent" data-action="open-org" data-id="${x.org_id}"><span>${esc(x.name)}</span><small>${x.status === 'submitted' ? 'Submitted' : 'Saved'} · ${esc(fmtTime(x.at))}</small></button>`).join('') : '<p class="muted small">No surveys opened yet.</p>'}
+      </section>
+    </div>
+    <section class="panel stack" aria-label="Barriers">
+      <div><h2>Barriers to working with partners</h2><p class="small muted">Top choices per topic, from ${plural(d.barrier_responses, 'survey', 'surveys')} that answered. People could pick up to 3 per topic.</p></div>
+      <div class="bargrid">${TOPICS.map(tp => {
+        const counts = Object.entries(d.barriers[tp.id] || {}).sort((a, b) => b[1] - a[1]);
+        const max = counts.length ? counts[0][1] : 0;
+        return `<div class="stack" style="gap:6px"><h3>${esc(tp.label)}</h3>${counts.length ? counts.slice(0, 5).map(([k, n]) => `<div class="hbar"><span>${esc(BARRIER_LABEL[k] || k)}</span><div><i style="width:${Math.max(4, n / max * 100)}%"></i><b>${n}</b></div></div>`).join('') : '<p class="small muted">No answers yet.</p>'}</div>`;
+      }).join('')}</div>
+    </section>
+    <section class="panel stack" aria-label="Counties">
+      <div class="row" style="justify-content:space-between"><div><h2>By county</h2><p class="small muted">Organizations are counted in the county they're based in. Those working across many counties are counted separately below.</p></div>
+        <button class="btn sm" data-action="cty-all">${A.ctyAll ? 'Show deep-dive counties only' : 'Show all counties'}</button></div>
+      <div class="tablewrap"><div class="ctbl" role="table" aria-label="Progress by county">
+        <div class="ctr th" role="row"><span role="columnheader">County</span><span role="columnheader">${esc(d.prior_label)} respondents</span><span role="columnheader">Invited</span><span role="columnheader">Started</span><span role="columnheader">Submitted</span><span role="columnheader">Back vs ${esc(d.prior_label)}</span></div>
+        ${counties.map(c => `<div class="ctr${c.deep ? ' deep' : ''}" role="row"><span role="cell">${esc(c.county)}${c.deep ? ' <em>deep dive</em>' : ''}</span><span role="cell">${c.prior}</span><span role="cell">${c.invited}</span><span role="cell">${c.started}</span><span role="cell">${c.submitted}</span><span role="cell">${pct(c.started, c.prior)}</span></div>`).join('')}
+        <div class="ctr" role="row"><span role="cell">Statewide or many counties</span><span role="cell">${d.multi_county.prior}</span><span role="cell">–</span><span role="cell">${d.multi_county.started}</span><span role="cell">${d.multi_county.submitted}</span><span role="cell">${pct(d.multi_county.started, d.multi_county.prior)}</span></div>
+      </div></div>
+    </section></div>`;
+}
+function peopleHtml() {
+  const I = A.inv;
+  let add;
+  if (I.rows) {
+    const st = I.rows.map(rowState), n = k => st.filter(s => s[0] === k).length;
+    const ready = I.rows.filter(invReady).length, toCheck = I.rows.filter(r => r.valid_email && r.needsCheck && r.choice !== 'skip').length;
+    add = `<div class="row small"><span class="chipc ok">${n('ok')} matched</span><span class="chipc check">${n('check')} to check</span><span class="chipc new">${n('new')} new organizations</span><span class="chipc need">${n('need')} need an organization</span>${n('bad') ? `<span class="chipc bad">${n('bad')} bad emails</span>` : ''}${n('dup') ? `<span class="chipc dup">${n('dup')} already invited</span>` : ''}</div>
+      <p class="small muted">Yellow rows are held until you check them: press <b>Looks right</b>, choose a different organization, search for one, or create it as new.</p>
+      <div class="tablewrap"><div class="itbl" role="table" aria-label="Invitations to create">
+        <div class="itr th" role="row"><span role="columnheader">Person</span><span role="columnheader">Organization as typed</span><span role="columnheader">Invite to</span><span role="columnheader">Status</span></div>
+        ${I.rows.map((r, i) => { const [k, label] = st[i]; return `<div class="itr s-${k}" role="row">
+          <span role="cell"><b>${esc(r.name || '–')}</b><br><span class="small${r.valid_email ? '' : ' err'}">${esc(r.email || 'no email')}</span>${r.personal_email ? '<br><span class="small muted">personal email</span>' : ''}</span>
+          <span role="cell" class="small">${esc(r.org || '–')}${r.county ? '<br><span class="muted">' + esc(r.county) + '</span>' : ''}</span>
+          <span role="cell"><label class="vh" for="inv-${i}">Invite ${esc(r.email)} to</label><select id="inv-${i}" class="txt sel" data-change="inv-org" data-row="${i}">
+            ${r.candidates.map(c => `<option value="${c.id}"${r.choice === c.id ? ' selected' : ''}>${esc(c.name)} (${esc(c.how)})</option>`).join('')}
+            ${r.chosenName && !r.candidates.some(c => c.id === r.choice) && r.choice !== 'new' && r.choice !== 'skip' ? `<option value="${r.choice}" selected>${esc(r.chosenName)}</option>` : ''}
+            ${r.org && r.org.trim().length >= 3 ? `<option value="new"${r.choice === 'new' ? ' selected' : ''}>Create new: ${esc(r.org)}</option>` : ''}
+            <option value="search">Search for another organization…</option>
+            <option value="skip"${r.choice === 'skip' ? ' selected' : ''}>Don't invite</option></select>
+            ${I.search[i] !== undefined ? `<label class="vh" for="invs-${i}">Search organizations</label><input id="invs-${i}" class="txt sel" style="margin-top:6px" placeholder="Type an organization's name" value="${esc(I.search[i])}" data-input="inv-search" data-row="${i}"><div class="results" id="invres-${i}" style="margin-top:4px">${invResultsHtml(i)}</div>` : ''}
+            ${r.invited_to.length ? `<span class="small muted">Already invited to: ${esc(r.invited_to.join(', '))}</span>` : ''}
+            ${r.needsCheck && r.choice !== 'skip' ? `<button class="btn sm" style="margin-top:6px" data-action="inv-ok" data-row="${i}">Looks right</button>` : ''}</span>
+          <span role="cell"><span class="chipc ${k}">${esc(label)}</span></span></div>`; }).join('')}
+      </div></div>
+      ${testBanner('Partners you give access to will see the testing password link on the sign-in page.')}
+      <div class="row"><button class="btn primary" data-action="inv-create" ${ready && !I.creating ? '' : 'disabled'}>${I.creating ? 'Giving access…' : 'Give ' + plural(ready, 'person', 'people') + ' access'}</button>${toCheck ? `<span class="small" style="color:#6E3506">${plural(toCheck, 'row', 'rows')} still to check</span>` : ''}<button class="btn" data-action="inv-clear">Start over</button></div>`;
+  } else {
+    add = `<p class="small muted">Paste rows from a spreadsheet, or choose a CSV file. Include each person's <b>email</b>, <b>name</b> and <b>organization</b>; a <b>county</b> column helps for new organizations. A header row is optional.</p>
+      <label class="vh" for="invtext">People to invite</label>
+      <textarea id="invtext" class="txt" rows="7" placeholder="email, name, organization, county&#10;maria@cause-ca.org, Maria Lopez, CAUSE, Ventura&#10;jlee@co.humboldt.ca.us, Jamie Lee, Humboldt County OES, Humboldt" data-input="inv-text">${esc(I.text)}</textarea>
+      <div class="row"><button class="btn primary" data-action="inv-match" ${I.matching ? 'disabled' : ''}>${I.matching ? 'Matching…' : 'Match to organizations'}</button>
+        <label class="btn" style="cursor:pointer">Choose a CSV file<input type="file" accept=".csv,.tsv,.txt,text/csv" class="vh" data-change="inv-file"></label></div>`;
+  }
+  const P = A.people;
+  return `<div class="stack">
+    <section class="panel stack" aria-label="Add people">
+      <h2>Invite people</h2>
+      ${I.result ? `<div class="box stack" role="status"><p>Gave ${plural(I.result.created, 'person', 'people')} access${I.result.new_orgs ? ' and added ' + plural(I.result.new_orgs, 'new organization', 'new organizations') : ''}.${I.result.already_invited ? ' ' + I.result.already_invited + ' already had access.' : ''}${I.result.not_added ? ' ' + I.result.not_added + ' could not be added (check the email).' : ''}</p>
+        <p><strong>No emails were sent.</strong> Send these people the survey link yourself: <code>${esc(SURVEY_URL())}</code></p>
+        <div class="row"><button class="btn sm" data-action="copy-link">Copy survey link</button></div></div>` : ''}
+      ${I.err ? `<p class="err">${esc(I.err)}</p>` : ''}
+      ${add}
+      <p class="hint">People you give access to can sign in at the survey address with their own email and go straight to their organization. <strong>This page does not send emails yet.</strong> Invitation emails from Valley Vision's address come in the next build; until then, send people the survey link yourselves.</p>
+    </section>
+    <section class="panel stack" aria-label="People">
+      <div class="row" style="justify-content:space-between"><h2>Everyone with access${P ? ' (' + P.length + ')' : ''}</h2>
+        <label class="vh" for="peopleq">Search people</label><input id="peopleq" class="txt" style="max-width:320px" placeholder="Search by name, email or organization" value="${esc(A.peopleQ)}" data-input="people-search"></div>
+      ${!P ? '<p class="muted small">Loading…</p>' : !P.length ? `<p class="muted small">${A.peopleQ ? 'No one matches that search.' : 'No one has been invited yet.'}</p>` : `<div class="tablewrap"><div class="ptbl" role="table" aria-label="People">
+        <div class="ptr th" role="row"><span role="columnheader">Person</span><span role="columnheader">Organization</span><span role="columnheader">Access</span><span role="columnheader">${CYCLE_LABEL} survey</span><span role="columnheader"></span></div>
+        ${P.map(x => `<div class="ptr" role="row"><span role="cell"><b>${esc(x.display_name || x.email)}</b>${x.display_name ? '<br><span class="small muted">' + esc(x.email) + '</span>' : ''}</span>
+          <span role="cell"><button class="linkbtn" data-action="open-org" data-id="${x.org_id}">${esc(x.org_name)}</button></span>
+          <span role="cell" class="small">${x.last_sign_in ? 'Signed in ' + esc(fmtTime(x.last_sign_in)) : x.invite_id ? 'Has access since ' + esc(fmtTime(x.invited_at)) + ' · no email sent yet · not signed in' : 'Has access (' + esc(x.via || '') + ')'}</span>
+          <span role="cell" class="small">${x.survey_status === 'submitted' ? 'Submitted' : x.survey_status === 'saved' ? 'Saved, not submitted' : 'Not started'}</span>
+          <span role="cell">${x.invite_id && !x.last_sign_in ? `<button class="linkbtn" data-action="inv-cancel" data-id="${x.invite_id}">Cancel invitation</button>` : ''}</span></div>`).join('')}
+      </div></div>`}
+    </section></div>`;
+}
+
+// ------------------------------------------------------------------ admin: approvals, named by others, settings
+Object.assign(A, { oq: null, oqNote: {}, reqs: null, reqPick: {}, reqSearch: {}, reqRes: {},
+  nbo: null, nboF: { scope: 'latest', county: '', q: '', shown: 50, hideInvited: true }, nboEmail: {}, nboBusy: {},
+  set: null, setMsg: '', newAdmin: '' });
+
+async function loadReqs() { try { A.reqs = await q(sb.rpc('admin_access_requests'), 'Loading requests'); } catch (e) { toast(e.message); A.reqs = []; } render(); }
+async function loadOq() { try { A.oq = await q(sb.rpc('admin_outreach_queue'), 'Loading the outreach queue'); } catch (e) { toast(e.message); A.oq = { counts: {}, rows: [] }; } render(); }
+async function decideOq(id, action) {
+  try {
+    await q(sb.rpc('admin_outreach_decide', { p_org: id, p_action: action, p_note: A.oqNote[id] || null }), 'Saving');
+    A.oq.rows = A.oq.rows.filter(r => r.id !== id); A.oq.counts = {}; A.dash = null; A.people = null; A.nbo = null;
+    toast({ invite: 'Access given. No email was sent: send them the survey link yourself.', merge: 'Merged into the existing organization.', confirm: 'Taken off the outreach list.', return: 'Sent back to the outreach team.' }[action], true);
+    loadOq();
+  } catch (e) { toast(e.message); }
+}
+async function loadNbo() { try { A.nbo = await q(sb.rpc('admin_named_by_others'), 'Loading the list'); } catch (e) { toast(e.message); A.nbo = []; } render(); }
+async function loadSettings() { try { A.set = await q(sb.rpc('admin_settings'), 'Loading settings'); } catch (e) { toast(e.message); } render(); }
+async function saveSettings(patch, msg) {
+  try { A.set = await q(sb.rpc('admin_update_settings', { p: patch }), 'Saving'); TEST_PASSWORD_SIGNIN = !!A.set.test_password_signin; S.help = A.set.help_contact || ''; S.closes = A.set.closes || null; A.setMsg = msg || 'Saved.'; A.dash = null; }
+  catch (e) { A.setMsg = ''; toast(e.message); }
+  render();
+}
+async function decideReq(id, approve) {
+  try {
+    await q(sb.rpc('admin_decide_request', { p_id: id, p_org: approve ? A.reqPick[id].id : null, p_approve: approve }), approve ? 'Approving' : 'Declining');
+    A.reqs = A.reqs.filter(r => r.id !== id); A.dash = null; A.people = null; render();
+  } catch (e) { toast(e.message); }
+}
+let reqTimer = null;
+function reqSearch(id, v) {
+  A.reqSearch[id] = v; clearTimeout(reqTimer);
+  if (v.trim().length < 2) { A.reqRes[id] = []; return renderReqRes(id); }
+  reqTimer = setTimeout(async () => { try { A.reqRes[id] = await q(sb.rpc('admin_search_orgs', { q: v, max_results: 6 }), 'Searching'); renderReqRes(id); } catch (e) { toast(e.message); } }, 250);
+}
+function renderReqRes(id) { const el = document.getElementById('reqres-' + id); if (el) el.innerHTML = reqResHtml(id); }
+const reqResHtml = id => (A.reqRes[id] || []).map(o => `<button class="result" data-action="req-pick" data-id="${id}" data-org="${o.id}" data-name="${esc(o.name)}">${esc(o.name)}${o.county ? ` <span class="muted small">· ${esc(o.county)}</span>` : ''}</button>`).join('');
+
+async function inviteNbo(orgId) {
+  const row0 = (A.nbo || []).find(x => x.id === orgId) || {};
+  const email = (A.nboEmail[orgId] != null ? A.nboEmail[orgId] : (row0.contacts || [])[0] || '').trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a full email address first.');
+  A.nboBusy[orgId] = true; render();
+  try {
+    const r = await q(sb.rpc('admin_create_invites', { p_rows: [{ email, org_id: orgId, tag: 'named_by_others' }] }), 'Inviting');
+    const row = A.nbo.find(x => x.id === orgId); if (row) row.invited = true;
+    toast(r.created ? email + ' now has access. No email was sent: send them the survey link yourself.' : 'That person already has access.', true);
+    A.dash = null; A.people = null;
+  } catch (e) { toast(e.message); }
+  A.nboBusy[orgId] = false; render();
+}
+function nboRows() {
+  const f = A.nboF, qq = f.q.trim().toLowerCase();
+  return (A.nbo || []).filter(x => (f.scope === 'all' || x.n_latest > 0) && (!f.hideInvited || !x.invited)
+    && (!f.county || (x.county || '').split(', ').includes(f.county)) && (!qq || (x.name + ' ' + (x.namers || '')).toLowerCase().includes(qq)));
+}
+function downloadNbo() {
+  const rows = nboRows(), cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Organization', 'County', 'Named by in 2023', 'Named by in 2024', 'Named by in 2025', 'Named by (all years)', 'Some who named it', 'Topics', 'Took survey in', 'Contact emails', 'Invited'];
+  const lines = [head.map(cell).join(',')].concat(rows.map(x => [x.name, x.county, (x.named || {})['2023'] || 0, (x.named || {})['2024'] || 0, (x.named || {})['2025'] || 0, x.n_total, x.namers, (x.topics || '').split(',').map(t => (TOPIC[t] || {}).label || t).join('; '), x.responded || '', (x.contacts || []).join('; '), x.invited ? 'yes' : 'no'].map(cell).join(',')));
+  const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'listos-named-by-others.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function reqsHtml() {
+  const R = A.reqs;
+  if (!R) return '<div class="panel"><p class="muted">Loading…</p></div>';
+  if (!R.length) return `<div class="panel stack"><h2>No one is waiting</h2><p class="muted">People appear here when they sign in with an email we can't match to one organization: a personal address like Gmail, an email domain several organizations share, or an organization that isn't on the list. Invited people never need approval.</p></div>`;
+  return `<div class="stack">${R.map(r => { const pick = A.reqPick[r.id]; return `<section class="panel stack" aria-label="Request from ${esc(r.email)}">
+    <div class="row" style="justify-content:space-between"><div><h3>${esc(r.email)}</h3><p class="small muted">Asked ${esc(fmtTime(r.requested_at))} · ${r.personal ? 'personal email address' : r.domain_orgs.length > 1 ? 'email domain shared by ' + r.domain_orgs.length + ' organizations' : 'email domain not on our list'}</p></div>
+      ${r.chosen_name ? `<span class="chipc check">They chose: ${esc(r.chosen_name)}</span>` : r.requested_name ? `<span class="chipc new">They typed: ${esc(r.requested_name)} (not on our list)</span>` : ''}</div>
+    ${r.invited_by ? `<p class="small">Invited by: ${esc(r.invited_by)}</p>` : ''}
+    ${r.personal ? `<p class="small" style="color:#6E3506">This is a personal email address. Approving lets this person see and change the organization's answers.</p>` : ''}
+    ${r.requested_name && !pick ? `<div class="row"><button class="btn sm" data-action="req-new-org" data-id="${r.id}" data-name="${esc(r.requested_name)}">Add "${esc(r.requested_name)}" as a new organization</button></div>` : ''}
+    ${r.domain_orgs.length ? `<div class="stack" style="gap:6px"><p class="lbl">Organizations using @${esc(r.domain)}</p><div class="chips">${r.domain_orgs.map(o => `<button class="chip${pick && pick.id === o.id ? ' chip-on' : ''}" data-action="req-pick" data-id="${r.id}" data-org="${o.id}" data-name="${esc(o.name)}">${esc(o.name)}</button>`).join('')}</div></div>` : ''}
+    <div class="field"><label class="lbl" for="reqs-${r.id}">Or find their organization</label><input id="reqs-${r.id}" class="txt" style="max-width:460px" placeholder="Type an organization's name" value="${esc(A.reqSearch[r.id] || '')}" data-input="req-search" data-id="${r.id}"><div class="results" id="reqres-${r.id}" style="max-width:460px">${reqResHtml(r.id)}</div></div>
+    <div class="row"><button class="btn primary" data-action="req-approve" data-id="${r.id}" ${pick ? '' : 'disabled'}>${pick ? 'Approve for ' + esc(pick.name) : 'Choose an organization to approve'}</button><button class="btn" data-action="req-deny" data-id="${r.id}">Decline</button></div>
+  </section>`; }).join('')}</div>`;
+}
+function nboHtml() {
+  const Q = A.oq;
+  if (!Q) return '<div class="panel"><p class="muted">Loading…</p></div>';
+  const c = Q.counts || {}, worked = Object.entries(c).filter(([k]) => k !== 'todo').reduce((n, [, v]) => n + v, 0);
+  const ready = Q.rows.filter(r => r.status === 'ready'), flagged = Q.rows.filter(r => r.status !== 'ready');
+  const L = { not_org: 'Not a real organization', duplicate: 'Duplicate', defunct: 'No longer exists' };
+  return `<div class="stack">
+    <section class="panel stack"><div class="row" style="justify-content:space-between"><div><h2>Outreach list</h2><p class="small muted">Valley Vision works the list of organizations named by others on its own page. They can find contacts and flag duplicates, but can't see anyone's survey answers. Invitations wait for your approval here.</p></div>
+      <a class="btn primary" href="outreach.html" target="_blank" rel="noopener">Open the outreach list ↗</a></div>
+      <div class="kvrow"><div class="kv"><b>${worked}</b><span>organizations worked on</span></div><div class="kv"><b>${c.invited || 0}</b><span>invited</span></div><div class="kv"><b>${c.ready || 0}</b><span>waiting for your approval</span></div><div class="kv"><b>${(c.not_org || 0) + (c.duplicate || 0) + (c.defunct || 0)}</b><span>flagged for cleanup</span></div></div>
+      <p class="small muted">Add Valley Vision staff to the outreach team under Settings. They sign in on the outreach page with their work email.</p></section>
+    <section class="panel stack" aria-label="Waiting for approval"><h2>Ready to invite (${ready.length})</h2>
+      ${ready.length ? ready.map(r => `<div class="oqrow"><div><b>${esc(r.name)}</b><p class="small">${esc(r.contact_name || '')}${r.contact_title ? ', ' + esc(r.contact_title) : ''} · <b>${esc(r.contact_email)}</b>${r.contact_phone ? ' · ' + esc(r.contact_phone) : ''}</p>
+        ${r.notes ? `<p class="small muted">${esc(r.notes)}</p>` : ''}<p class="small muted">Found by ${esc(r.updated_email || '')}, ${esc(fmtTime(r.updated_at))}</p></div>
+        <div class="row"><button class="btn primary sm" data-action="oq" data-v="invite" data-id="${r.id}">Approve invitation</button>
+          <label class="vh" for="oqn-${r.id}">Note for the outreach team</label><input id="oqn-${r.id}" class="txt sel" style="max-width:220px" placeholder="Note if sending back" value="${esc(A.oqNote[r.id] || '')}" data-input="oq-note" data-id="${r.id}"><button class="btn sm" data-action="oq" data-v="return" data-id="${r.id}">Send back</button></div></div>`).join('') : '<p class="muted small">Nothing waiting.</p>'}
+    </section>
+    <section class="panel stack" aria-label="Flagged for cleanup"><h2>Flagged for cleanup (${flagged.length})</h2>
+      ${flagged.length ? flagged.map(r => `<div class="oqrow"><div><b>${esc(r.name)}</b> <span class="chipc check">${L[r.status]}</span>${r.status === 'duplicate' ? `<p class="small">Same as <b>${esc(r.duplicate_of_name || '')}</b></p>` : ''}${r.notes ? `<p class="small muted">${esc(r.notes)}</p>` : ''}<p class="small muted">Flagged by ${esc(r.updated_email || '')}, ${esc(fmtTime(r.updated_at))}</p></div>
+        <div class="row">${r.status === 'duplicate' ? `<button class="btn primary sm" data-action="oq" data-v="merge" data-id="${r.id}">Merge into ${esc(r.duplicate_of_name || 'it')}</button>` : `<button class="btn primary sm" data-action="oq" data-v="confirm" data-id="${r.id}">Agree, take it off the list</button>`}
+          <button class="btn sm" data-action="oq" data-v="return" data-id="${r.id}">Disagree, send back</button></div></div>`).join('') : '<p class="muted small">Nothing flagged.</p>'}
+    </section></div>`;
+}
+function settingsHtml() {
+  const s = A.set;
+  if (!s) return '<div class="panel"><p class="muted">Loading settings…</p></div>';
+  const deep = s.deep_dive_counties || [];
+  const sw = (key, on, title, body) => `<div class="setrow"><div><h3>${title}</h3><p class="small muted">${body}</p></div>
+    <button class="switch${key === 'test_password_signin' ? ' warn' : ''}" role="switch" aria-checked="${on}" data-action="set-toggle" data-key="${key}"><span></span><b>${on ? (key === 'test_password_signin' ? 'On (testing only)' : 'On') : 'Off'}</b></button></div>`;
+  return `<div class="stack">${A.setMsg ? `<div class="box" role="status">${esc(A.setMsg)}</div>` : ''}
+    <section class="panel stack">
+      ${sw('show_names', s.show_names, 'Show who named them', 'When on, respondents see the names of organizations that named them as a partner last time and can confirm each one. When off, they see only how many named them. Organizations that asked to keep their answers private are never shown.')}
+      ${sw('test_password_signin', s.test_password_signin, 'Team testing password', 'Shows the "Team testing: sign in with a password" link on the sign-in page. Turn this off before partners are invited.')}
+    </section>
+    <section class="panel stack"><h3>Help contact for partners</h3><p class="small muted">Shown on the sign-in page, the organization page and the waiting screen, as "Questions? Contact …". For example: Jessica at Valley Vision, name@valleyvision.org</p>
+      <div class="row"><label class="vh" for="sethelp">Help contact</label><input id="sethelp" class="txt" style="max-width:460px" maxlength="200" value="${esc(s.help_contact || '')}" placeholder="Name at Valley Vision, name@valleyvision.org"><button class="btn" data-action="set-help">Save</button></div></section>
+    <section class="panel stack"><h3>${esc(s.cycle_label)} survey dates</h3><p class="small muted">Shown on the dashboard and to respondents. The survey stays open outside these dates; they mark the official field period for reporting.</p>
+      <div class="row"><div class="field"><label class="lbl" for="setopen">Opens</label><input id="setopen" class="txt" type="date" value="${esc(s.opens || '')}"></div>
+        <div class="field"><label class="lbl" for="setclose">Closes</label><input id="setclose" class="txt" type="date" value="${esc(s.closes || '')}"></div>
+        <button class="btn" style="align-self:flex-end" data-action="set-dates">Save dates</button></div></section>
+    <section class="panel stack"><h3>Deep-dive counties</h3><p class="small muted">Listed first on the dashboard and in the outreach list.</p>
+      <div class="chips">${COUNTIES.map(c => `<button class="chip${deep.includes(c) ? ' chip-on' : ''}" aria-pressed="${deep.includes(c)}" data-action="set-county" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>
+    <section class="panel stack"><h3>Outreach team</h3><p class="small muted">People who can work the outreach list at <a href="outreach.html" target="_blank" rel="noopener">outreach.html</a>. They can see organization names, who named them and contacts, but not survey answers, and their invitations need your approval.</p>
+      ${(s.outreach_emails || []).map(e => `<div class="row" style="justify-content:space-between;border-top:1px solid #E6EAE8;padding-top:8px"><span>${esc(e)}${(s.outreach_signed_in || []).includes(e) ? '' : ' <span class="small muted">(not signed in yet)</span>'}</span><button class="linkbtn" data-action="set-rm-outreach" data-v="${esc(e)}">Remove</button></div>`).join('') || '<p class="small muted">No one yet.</p>'}
+      <div class="row"><label class="vh" for="newoutreach">Add to the outreach team by email</label><input id="newoutreach" class="txt" style="max-width:320px" type="email" placeholder="name@valleyvision.org" value="${esc(A.newOutreach || '')}" data-input="new-outreach"><button class="btn" data-action="set-add-outreach">Add</button></div></section>
+    <section class="panel stack"><h3>Admins</h3><p class="small muted">Admins can see every organization's answers and use these screens. Someone added here becomes an admin the first time they sign in with that email.</p>
+      ${(s.admin_emails || []).map(e => `<div class="row" style="justify-content:space-between;border-top:1px solid #E6EAE8;padding-top:8px"><span>${esc(e)}${(s.admins || []).some(a => a.email === e) ? '' : ' <span class="small muted">(not signed in yet)</span>'}</span>${e === S.email ? '<span class="small muted">you</span>' : `<button class="linkbtn" data-action="set-rm-admin" data-v="${esc(e)}">Remove</button>`}</div>`).join('')}
+      <div class="row"><label class="vh" for="newadmin">Add an admin by email</label><input id="newadmin" class="txt" style="max-width:320px" type="email" placeholder="name@valleyvision.org" value="${esc(A.newAdmin)}" data-input="new-admin"><button class="btn" data-action="set-add-admin">Add admin</button></div></section>
+  </div>`;
+}
 
 // ------------------------------------------------------------------ events
 document.addEventListener('click', async e => {
@@ -675,14 +1329,23 @@ document.addEventListener('click', async e => {
     case 'verify-code': return verifyCode();
     case 'show-pw': S.showPw = true; render(); document.getElementById('pw').focus(); return;
     case 'pw-signin': return pwSignIn();
-    case 'send-link-again': { const { error } = await sb.auth.signInWithOtp({ email: S.email, options: { emailRedirectTo: location.origin + location.pathname } }); S.codeError = error ? error.message : 'A new email is on its way. Use the newest code.'; return render(); }
+    case 'send-link-again': return sendAgain();
     case 'signout': return signOut();
-    case 'choose-org': try { await q(sb.rpc('choose_organization', { p_org: id }), 'Saving your choice'); S.access.status = 'pending'; setView('pending'); } catch (err) { toast(err.message); } return;
+    case 'choose-org': try { await q(sb.rpc('choose_organization', { p_org: id }), 'Saving your choice'); S.access.status = 'pending'; S.req = { org_name: b.dataset.name }; S.editReq = false; setView('pending'); } catch (err) { toast(err.message); } return;
     case 'open-org': S.adminResults = []; S.adminQuery = ''; try { await openOrg(id); } catch (err) { toast(err.message); } return;
     case 'start': return startSurvey();
     case 'go-home': try { await openOrg(S.org.id); } catch (err) { toast(err.message); } return;
-    case 'next': if (S.step < 7) { S.step++; S.query = ''; S.results = []; render(); window.scrollTo(0, 0); } else submit(); return;
-    case 'back': if (S.step > 0) { S.step--; S.query = ''; S.results = []; render(); window.scrollTo(0, 0); } return;
+    case 'next': if (S.step < 7) goStep(S.step + 1); else submit(); return;
+    case 'back': if (S.step > 0) goStep(S.step - 1); return;
+    case 'jump-go': return goStep(+document.getElementById('jump').value);
+    case 'goto-step': return goStep(+b.dataset.v);
+    case 'goto-card': return goToCard(id);
+    case 'add-county': { const v = document.getElementById('addcounty').value; if (!v) return; S.focusNext = { sel: '#addcounty' }; announce(v + ' added'); return saveProfile({ counties: (S.profile.counties || []).concat(v) }); }
+    case 'req-pick-org': S.reqPick = { id: id || null, name: b.dataset.name }; S.reqQ = b.dataset.name; render(); { const x = document.getElementById('reqby'); if (x) x.focus(); } return;
+    case 'req-send': return sendReq();
+    case 'req-edit': S.editReq = true; S.reqPick = null; S.reqQ = ''; render(); { const x = document.getElementById('reqq'); if (x) x.focus(); } return;
+    case 'req-cancel-edit': S.editReq = false; return render();
+    case 'choose-other': S.access.status = 'pending'; S.req = null; S.editReq = true; setView('pending'); { const x = document.getElementById('reqq'); if (x) x.focus(); } return;
     case 'rm-county': return saveProfile({ counties: (S.profile.counties || []).filter(c => c !== b.dataset.v) });
     case 'pchip': {
       const f = b.dataset.field, v = b.dataset.v, max = +b.dataset.max, cur = (S.profile[f] || []).slice();
@@ -712,23 +1375,70 @@ document.addEventListener('click', async e => {
     case 'add-org': return addPartner(id, false);
     case 'add-new': return addNewOrg(S.query.trim());
     case 'resp-field': return setRespField(b.dataset.field, b.dataset.v);
+    case 'admin-tab': return openAdmin(b.dataset.v);
+    case 'dash-refresh': return loadDash();
+    case 'cty-all': A.ctyAll = !A.ctyAll; return render();
+    case 'inv-match': A.inv.text = document.getElementById('invtext').value; return matchInvites();
+    case 'inv-create': return createInvites();
+    case 'inv-clear': A.inv.rows = null; A.inv.search = {}; A.inv.searchRes = {}; return render();
+    case 'inv-pick': { const r = A.inv.rows[+b.dataset.row]; r.choice = b.dataset.id; r.chosenName = b.dataset.name; r.needsCheck = false; delete A.inv.search[+b.dataset.row]; return render(); }
+    case 'req-pick': A.reqPick[id] = { id: b.dataset.org, name: b.dataset.name }; A.reqRes[id] = []; return render();
+    case 'req-approve': return decideReq(id, true);
+    case 'req-deny': return decideReq(id, false);
+    case 'oq': return decideOq(id, b.dataset.v);
+    case 'nbo-scope': A.nboF.scope = b.dataset.v; A.nboF.shown = 50; return render();
+    case 'nbo-more': A.nboF.shown += 50; return render();
+    case 'nbo-invite': return inviteNbo(id);
+    case 'nbo-csv': return downloadNbo();
+    case 'set-toggle': return saveSettings({ [b.dataset.key]: !A.set[b.dataset.key] }, b.dataset.key === 'show_names' ? (!A.set.show_names ? 'Respondents will now see the names of organizations that named them.' : 'Respondents will now see only how many organizations named them.') : (!A.set.test_password_signin ? 'The testing password link is showing on the sign-in page.' : 'The testing password link is hidden from the sign-in page.'));
+    case 'set-dates': return saveSettings({ opens: document.getElementById('setopen').value, closes: document.getElementById('setclose').value }, 'Survey dates saved.');
+    case 'set-county': { const cur = A.set.deep_dive_counties || [], v = b.dataset.v; return saveSettings({ deep_dive_counties: cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v) }, 'Deep-dive counties saved.'); }
+    case 'set-add-admin': { const e2 = A.newAdmin.trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e2)) return toast('Enter a full email address.'); A.newAdmin = ''; return saveSettings({ admin_emails: (A.set.admin_emails || []).concat(e2) }, e2 + ' will become an admin the first time they sign in.'); }
+    case 'set-add-outreach': { const e3 = (A.newOutreach || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e3)) return toast('Enter a full email address.'); A.newOutreach = ''; return saveSettings({ outreach_emails: (A.set.outreach_emails || []).concat(e3) }, e3 + ' can now sign in to the outreach list.'); }
+    case 'set-rm-outreach': return saveSettings({ outreach_emails: (A.set.outreach_emails || []).filter(x => x !== b.dataset.v) }, b.dataset.v + ' is no longer on the outreach team.');
+    case 'set-rm-admin': return saveSettings({ admin_emails: (A.set.admin_emails || []).filter(x => x !== b.dataset.v) }, b.dataset.v + ' is no longer an admin.');
+    case 'inv-ok': { const r = A.inv.rows[+b.dataset.row]; r.needsCheck = false; return render(); }
+    case 'copy-link': { const u = SURVEY_URL(); try { await navigator.clipboard.writeText(u); toast('Survey link copied.', true); } catch (err) { toast('Copy this link: ' + u, true); } return; }
+    case 'test-off': await saveSettings({ test_password_signin: false }, 'Testing password sign-in is off. The link is gone from the sign-in page.'); return;
+    case 'set-help': return saveSettings({ help_contact: document.getElementById('sethelp').value }, 'Help contact saved.');
+    case 'req-new-org': try { const oid = await q(sb.rpc('add_organization', { p_name: b.dataset.name }), 'Adding organization'); A.reqPick[id] = { id: oid, name: b.dataset.name }; render(); } catch (err) { toast(err.message); } return;
+    case 'inv-cancel': try { await q(sb.rpc('admin_cancel_invite', { p_id: id }), 'Cancelling'); await loadPeople(); A.dash = null; } catch (err) { toast(err.message); } return;
   }
 });
 document.addEventListener('change', e => {
   const el = e.target, c = el.dataset.change; if (!c) return;
-  if (c === 'jump') { S.step = +el.value; S.query = ''; S.results = []; render(); window.scrollTo(0, 0); }
-  else if (c === 'home') saveProfile({ home_county: el.value || null });
-  else if (c === 'add-county' && el.value) saveProfile({ counties: (S.profile.counties || []).concat(el.value) });
-  else if (c === 'role') saveProfile({ org_role: el.value || null });
-  else if (c === 'ptype') { S.ui[el.dataset.kind + el.dataset.id].type = el.value; }
+  if (c === 'ptype') { S.ui[el.dataset.kind + el.dataset.id].type = el.value; }
+  // dropdowns save quietly: no redraw and no focus change, so browsing options with the arrow keys never moves you
+  else if (c === 'home') quietSaveProfile({ home_county: el.value || null });
+  else if (c === 'role') {
+    if (el.value.startsWith('Other') && (S.profile.org_role || '').startsWith('Other')) return;
+    // "Other" needs its write-in box straight away; any other role saves quietly
+    if (el.value.startsWith('Other')) { S.focusNext = { sel: '#roleother' }; saveProfile({ org_role: el.value }); } else quietSaveProfile({ org_role: el.value || null });
+  }
+  else if (c === 'inv-org') { const i = +el.dataset.row, r = A.inv.rows[i]; if (el.value === 'search') { A.inv.search[i] = ''; render(); const s2 = document.getElementById('invs-' + i); s2 && s2.focus(); } else { r.choice = el.value; r.needsCheck = false; const cnd = r.candidates.find(x => x.id === el.value); r.chosenName = cnd ? cnd.name : r.chosenName; delete A.inv.search[i]; render(); } }
+  else if (c === 'nbo-county') { A.nboF.county = el.value; A.nboF.shown = 50; render(); }
+  else if (c === 'nbo-hide') { A.nboF.hideInvited = el.checked; render(); }
+  else if (c === 'inv-file' && el.files[0]) { el.files[0].text().then(t => { A.inv.text = t; render(); matchInvites(); }); }
 });
 document.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.input === 'search') onSearch(el.value);
   else if (el.dataset.input === 'admin-search') onAdminSearch(el.value);
+  else if (el.dataset.input === 'req-org') onReqOrg(el.value);
+  else if (el.dataset.input === 'req-by') S.reqBy = el.value;
+  else if (el.dataset.input === 'inv-text') A.inv.text = el.value;
+  else if (el.dataset.input === 'inv-search') invSearch(+el.dataset.row, el.value);
+  else if (el.dataset.input === 'people-search') onPeopleSearch(el.value);
+  else if (el.dataset.input === 'req-search') reqSearch(el.dataset.id, el.value);
+  else if (el.dataset.input === 'nbo-search') { A.nboF.q = el.value; A.nboF.shown = 50; clearTimeout(window.__nboT); window.__nboT = setTimeout(render, 200); }
+  else if (el.dataset.input === 'nbo-email') A.nboEmail[el.dataset.id] = el.value;
+  else if (el.dataset.input === 'oq-note') A.oqNote[el.dataset.id] = el.value;
+  else if (el.dataset.input === 'new-outreach') A.newOutreach = el.value;
+  else if (el.dataset.input === 'new-admin') A.newAdmin = el.value;
 });
 document.addEventListener('focusout', e => {
   const el = e.target, k = el.dataset && el.dataset.blur; if (!k) return;
+  if (k === 'contact' && !el.value.trim() && S.contactErr[el.dataset.org]) { delete S.contactErr[el.dataset.org]; render(); }
   if (k === 'contact' && el.value.trim() && el.value.trim().toLowerCase() !== (S.contacts[el.dataset.org] || '')) saveContact(el.dataset.org, el.value);
   if (k === 'role-other' && el.value.trim()) saveProfile({ org_role: 'Other: ' + el.value.trim() });
   if (k === 'barrier-other' && el.value.trim() !== ((S.bar[el.dataset.topic] || {}).other_text || '')) saveBarrier(el.dataset.topic, { other_text: el.value.trim() });

@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listos Outreach List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+/* Same look as the survey: teal on warm grey. One working column of organization rows that open into an editor. */
+:root{--bg:#F4F5F3;--card:#fff;--line:#D9DEDC;--line2:#E6EAE8;--ink:#1C2629;--ink2:#56636A;--teal:#0B6763;--teal-d:#084C49;--teal-l:#E3F0EE;--amber:#9A4A08;--amber-l:#FCEFD9;--red:#A1302A;--red-l:#F3E1DF;--blue-l:#E7EEF8;--blue:#24477A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Public Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.5}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;line-height:1.2}h2{font-size:19px}h3{font-size:15px}
+a{color:var(--teal)}
+.muted{color:var(--ink2)}.small{font-size:13px}
+.top{background:#fff;border-bottom:1px solid var(--line);padding:14px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}
+.top b{font-size:16px}
+.page{max-width:1120px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.narrow{max-width:460px;margin:40px auto;display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.txt{font:inherit;width:100%;padding:9px 11px;border:1px solid #9AA6A3;border-radius:8px;background:#fff;color:var(--ink);min-height:42px}
+.txt:focus,.btn:focus-visible,.chip:focus-visible,.orow:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+select.txt{width:auto;max-width:100%}
+.btn{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;min-height:40px;border-radius:8px;border:1px solid #9AA6A3;background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:#EEF1EF}.btn:disabled{opacity:.5;cursor:default}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}.btn.primary:hover{background:var(--teal-d)}
+.linkbtn{font:inherit;font-size:14px;background:none;border:none;color:var(--teal);text-decoration:underline;cursor:pointer;padding:6px 0;min-height:36px}
+.lbl{font-weight:600;font-size:13px;display:block;margin-bottom:4px}
+.err{color:var(--red);font-size:14px}
+.hint{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:8px;padding:10px 12px}
+.prog{display:flex;flex-direction:column;gap:8px}
+.pbar{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line2);gap:2px}.pbar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.filters .full{grid-column:1/-1}
+.seg{display:inline-flex;background:var(--line2);border-radius:10px;padding:3px;gap:3px}
+.seg button{font:inherit;font-size:13px;font-weight:600;border:none;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;color:#3D4A4F;min-height:36px}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.check{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.list{display:flex;flex-direction:column;gap:8px}
+.orow{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ohead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px 14px;cursor:pointer;align-items:start;width:100%;font:inherit;text-align:left;background:none;border:none;color:inherit}
+.ohead:hover .oname{text-decoration:underline}
+.oname{font-weight:700;overflow-wrap:anywhere}
+.ometa{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--ink2);margin-top:2px}
+.nums{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--line2);color:#3D4A4F;white-space:nowrap}
+.s-researching{background:var(--blue-l);color:var(--blue)}.s-contact_found{background:#E9E4F5;color:#4B3A7A}.s-ready{background:var(--amber-l);color:#6E3506}
+.s-invited{background:var(--teal-l);color:var(--teal-d)}.s-not_org,.s-duplicate,.s-defunct{background:var(--red-l);color:#7C231E}
+.tchip{font-size:12px;color:#3D4A4F;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.editor{border-top:1px solid var(--line2);padding:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+@media (max-width:760px){.editor{grid-template-columns:1fr}}
+.ctx{display:flex;flex-direction:column;gap:10px;font-size:14px}
+.ctx ul{margin:0;padding-left:18px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+@media (max-width:520px){.form{grid-template-columns:1fr}}
+textarea.txt{min-height:80px;resize:vertical}
+.status-btns{display:flex;flex-wrap:wrap;gap:6px}
+.status-btns .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.results{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:4px}
+.result{font:inherit;font-size:14px;text-align:left;padding:8px 12px;min-height:40px;border:none;border-top:1px solid var(--line2);background:#fff;cursor:pointer}
+.result:first-child{border-top:none}.result:hover{background:#EEF1EF}
+.box{border-radius:10px;padding:10px 12px;background:var(--teal-l);color:var(--teal-d);font-size:14px}.box.amber{background:var(--amber-l);color:#6E3506}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#22292B;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;max-width:90vw;z-index:9}
+.toast.bad{background:#7C231E}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+'use strict';
+const SUPABASE_URL = 'https://kxohphviyntmvwnbxyqu.supabase.co';
+// Public (anon) key: safe to publish. Everything on this page goes through database functions that check you're on the outreach team.
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt4b2hwaHZpeW50bXZ3bmJ4eXF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwODUwMzQsImV4cCI6MjEwOTY2MTAzNH0.NPvYI9FYBGTXtwX3GzTfvHgEtq9C7dZoU6MkwM3eZKU';
+const SURVEY_PAGE = './';   // the admin dashboard lives on the survey page
+const TYPES = ['Community-based or nonprofit', 'Government', 'Emergency management office', 'Fire, police or CERT', 'Health', 'School, college or library', 'Faith-based', 'Coalition or network', 'Foundation', 'Business or utility', 'Individual', 'Not sure'];
+const TOPICS = { msg: 'Tailoring messages', out: 'Outreach and mobilizing', emg: 'Emergency updates', ideas: 'New ideas', data: 'Working with data' };
+const STATUS = { todo: 'To do', researching: 'Researching', contact_found: 'Contact found', ready: 'Ready, waiting for approval', invited: 'Invited', not_org: 'Not a real organization', duplicate: 'Duplicate', defunct: 'No longer exists' };
+const STATUS_COLOR = { todo: '#D4DAD8', researching: '#5B7FB5', contact_found: '#7B67B0', ready: '#C58A3D', invited: '#0B6763', not_org: '#A1302A', duplicate: '#A1302A', defunct: '#A1302A' };
+const COUNTIES = ['Alameda','Alpine','Amador','Butte','Calaveras','Colusa','Contra Costa','Del Norte','El Dorado','Fresno','Glenn','Humboldt','Imperial','Inyo','Kern','Kings','Lake','Lassen','Los Angeles','Madera','Marin','Mariposa','Mendocino','Merced','Modoc','Mono','Monterey','Napa','Nevada','Orange','Placer','Plumas','Riverside','Sacramento','San Benito','San Bernardino','San Diego','San Francisco','San Joaquin','San Luis Obispo','San Mateo','Santa Barbara','Santa Clara','Santa Cruz','Shasta','Sierra','Siskiyou','Solano','Sonoma','Stanislaus','Sutter','Tehama','Trinity','Tulare','Tuolumne','Ventura','Yolo','Yuba'];
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const S = { view: 'loading', email: '', err: '', codeErr: '', showPw: false, testPw: false, me: null, list: null, open: null, draft: {}, dirty: {}, busy: false,
+  dupQ: '', dupRes: [], shown: 40,
+  f: { scope: 'latest', type: '', county: '', topic: '', status: 'open', contact: false, mine: false, q: '', sort: 'named' } };
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = d => d ? new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
+function toast(m, bad) { const t = document.getElementById('toast'); t.textContent = m; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 5000); }
+async function q(p, what) { const { data, error } = await p; if (error) throw new Error((what ? what + ': ' : '') + (error.message || 'request failed')); return data; }
+const loadState = () => { try { return JSON.parse(localStorage.getItem('listos-outreach-filters') || 'null'); } catch (e) { return null; } };
+const saveState = () => { try { localStorage.setItem('listos-outreach-filters', JSON.stringify(S.f)); } catch (e) {} };
+
+// ---------------------------------------------------------------- sign-in
+async function init() {
+  const saved = loadState(); if (saved) Object.assign(S.f, saved, { q: '' });
+  try { const ps = await q(sb.rpc('public_settings')); S.testPw = !!(ps && ps.test_password_signin); } catch (e) {}
+  sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_IN' && session && !S.me) enter(); if (ev === 'SIGNED_OUT') { S.me = null; S.list = null; S.view = 'signin'; render(); } });
+  const { data } = await sb.auth.getSession();
+  if (data.session) await enter(); else { S.view = 'signin'; render(); }
+}
+async function sendCode() {
+  const email = (document.getElementById('em').value || '').trim().toLowerCase(); S.email = email;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { S.err = 'Enter your full work email.'; return render(); }
+  const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+  if (error) { S.err = /rate/i.test(error.message) ? 'Too many sign-in emails were sent recently. Wait a few minutes and try again.' : error.message; return render(); }
+  S.err = ''; S.view = 'code'; render();
+}
+async function verify() {
+  const code = (document.getElementById('code').value || '').replace(/\D/g, '');
+  const { error } = await sb.auth.verifyOtp({ email: S.email, token: code, type: 'email' });
+  if (error) { S.codeErr = 'That code has expired or is not right. Use the newest email.'; return render(); }
+  if (!S.me) await enter();
+}
+async function pwSignIn() {
+  const email = (document.getElementById('em').value || '').trim().toLowerCase(); S.email = email;
+  const { error } = await sb.auth.signInWithPassword({ email, password: document.getElementById('pw').value });
+  if (error) { S.err = 'That email and password do not match.'; return render(); }
+  if (!S.me) await enter();
+}
+async function enter() {
+  try {
+    S.me = await q(sb.rpc('outreach_claim'), 'Checking your access');
+    if (!S.me.allowed) { S.view = 'denied'; return render(); }
+    S.view = 'list'; render();
+    await loadList();
+  } catch (e) { S.err = e.message; S.view = 'signin'; render(); }
+}
+async function loadList() {
+  S.loadErr = '';
+  try { S.list = await q(sb.rpc('outreach_list'), 'Loading the list'); } catch (e) { toast(e.message, true); S.list = []; S.loadErr = e.message || 'unknown error'; }
+  render();
+}
+
+// ---------------------------------------------------------------- filtering
+const st = x => (x.work && x.work.status) || 'todo';
+function rows() {
+  const f = S.f, qq = f.q.trim().toLowerCase();
+  let r = (S.list || []).filter(x =>
+    (f.scope === 'all' || x.n_latest > 0) &&
+    (!f.type || x.type === f.type) &&
+    (!f.county || (f.county === '_statewide' ? !x.county : (x.county || '').split(', ').includes(f.county))) &&
+    (!f.topic || (x.topics || '').split(',').includes(f.topic)) &&
+    (f.status === 'all' || (f.status === 'open' ? !['invited', 'not_org', 'duplicate', 'defunct'].includes(st(x)) : f.status === 'flagged' ? ['not_org', 'duplicate', 'defunct'].includes(st(x)) : st(x) === f.status)) &&
+    (!f.contact || (x.suggested_contacts || []).length || (x.work && x.work.contact_email)) &&
+    (!f.mine || (x.work && x.work.claimed_email === S.me.email)) &&
+    (!qq || (x.name + ' ' + (x.namers || []).map(n => n.name).join(' ')).toLowerCase().includes(qq)));
+  if (f.sort === 'az') r = r.slice().sort((a, b) => a.name.localeCompare(b.name));
+  if (f.sort === 'recent') r = r.slice().sort((a, b) => ((b.work && b.work.updated_at) || '').localeCompare((a.work && a.work.updated_at) || ''));
+  return r;
+}
+
+// ---------------------------------------------------------------- saving
+// Saves send only what this person changed, plus when they last saw the row, so a colleague's newer work is never overwritten.
+async function save(id, patch, msg) {
+  if (patch.contact_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch.contact_email.trim())) return toast('That email looks incomplete. Check it and try again.', true);
+  const row = S.list.find(x => x.id === id);
+  Object.keys(patch).forEach(k => patch[k] === undefined && delete patch[k]);
+  patch.expected_updated_at = (row && row.work && row.work.updated_at) || null;
+  S.busy = true; render();
+  try {
+    const w = await q(sb.rpc('outreach_save', { p_org: id, p: patch }), 'Saving');
+    row.work = w;
+    if ('type' in patch) row.type = patch.type || row.type;
+    S.draft[id] = null; S.dirty[id] = null; if (msg) toast(msg);
+  } catch (e) {
+    const m = e.message.replace(/^Saving: /, '');
+    if (/CHANGED:/.test(m)) { toast('Someone else updated this organization since you opened it. We reloaded the list so you can see their changes; your typing is still in the boxes.', true); await reloadKeepingDrafts(); }
+    else toast(m, true);
+  }
+  S.busy = false; render();
+}
+async function reloadKeepingDrafts() { const keep = S.draft, dirty = S.dirty; await loadList(); S.draft = keep; S.dirty = dirty; }
+// only the contact fields this person actually typed in
+function changed(id) { const d = draft(id), out = {}; Object.keys(S.dirty[id] || {}).forEach(k => { out[k] = d[k]; }); return out; }
+function draft(id) {
+  if (!S.draft[id]) { const w = (S.list.find(x => x.id === id) || {}).work || {}; S.draft[id] = { contact_name: w.contact_name || '', contact_title: w.contact_title || '', contact_email: w.contact_email || '', contact_phone: w.contact_phone || '', website: w.website || '', notes: w.notes || '' }; }
+  return S.draft[id];
+}
+let dupT = null;
+function dupSearch(v) {
+  S.dupQ = v; clearTimeout(dupT);
+  if (v.trim().length < 2) { S.dupRes = []; return renderDup(); }
+  dupT = setTimeout(async () => { try { S.dupRes = (await q(sb.rpc('outreach_search_orgs', { q: v }))).filter(o => o.id !== S.open); renderDup(); } catch (e) { toast(e.message, true); } }, 250);
+}
+function renderDup() { const el = document.getElementById('dupres'); if (el) el.innerHTML = dupHtml(); }
+const dupHtml = () => S.dupRes.map(o => `<button class="result" data-a="dup-pick" data-id="${o.id}" data-name="${esc(o.name)}">${esc(o.name)}${o.county ? ' <span class="muted small">· ' + esc(o.county) + '</span>' : ''}</button>`).join('');
+function downloadCsv() {
+  const r = rows(), cell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const head = ['Organization', 'Type', 'County', 'Named by 2023', 'Named by 2024', 'Named by 2025', 'Status', 'Working on it', 'Contact name', 'Title', 'Email', 'Phone', 'Website', 'Notes', 'Who named it'];
+  const lines = [head.map(cell).join(',')].concat(r.map(x => { const w = x.work || {}; return [x.name, x.type, x.county || 'Statewide or unknown', (x.named || {})['2023'] || 0, (x.named || {})['2024'] || 0, (x.named || {})['2025'] || 0, STATUS[st(x)], w.claimed_email, w.contact_name, w.contact_title, w.contact_email, w.contact_phone, w.website, w.notes, (x.namers || []).map(n => n.name).join('; ')].map(cell).join(','); }));
+  const url = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'listos-outreach-list.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ---------------------------------------------------------------- rendering
+function render() {
+  const a = document.activeElement, id = a && a.id, pos = a && a.selectionStart;
+  document.getElementById('app').innerHTML = topBar() + ({ loading: () => '<div class="page"><p class="muted">Loading…</p></div>', signin: signinHtml, code: codeHtml, denied: deniedHtml, list: listHtml }[S.view])();
+  if (id) { const el = document.getElementById(id); if (el) { el.focus(); try { if (pos != null) el.setSelectionRange(pos, pos); } catch (e) {} } }
+}
+const topBar = () => `<div class="top"><div><b>Listos outreach list</b><div class="small muted">Organizations named as partners that haven't joined the survey yet</div></div>
+  ${S.me ? `<div class="row small"><span class="muted">${esc(S.me.email)}</span>${S.me.is_admin ? `<a href="${SURVEY_PAGE}">Admin dashboard</a>` : ''}<button class="linkbtn" data-a="signout">Sign out</button></div>` : ''}</div>`;
+const signinHtml = () => `<div class="page"><div class="panel narrow"><h1>Sign in</h1><p class="muted">For the Valley Vision and Root Change outreach team. We'll email you a sign-in code.</p>
+  <div><label class="lbl" for="em">Work email</label><input id="em" class="txt" type="email" autocomplete="email" value="${esc(S.email)}" data-enter="send"></div>
+  ${S.err ? `<p class="err">${esc(S.err)}</p>` : ''}
+  <button class="btn primary" data-a="send">Email me a code</button>
+  ${S.testPw ? (S.showPw ? `<div><label class="lbl" for="pw">Test password</label><input id="pw" class="txt" type="password" data-enter="pw"></div><button class="btn" data-a="pw">Sign in with password</button>` : '<button class="linkbtn small" data-a="show-pw">Team testing: sign in with a password</button>') : ''}</div></div>`;
+const codeHtml = () => `<div class="page"><div class="panel narrow"><h1>Check your email</h1><p>We sent a code to <b>${esc(S.email)}</b>.</p>
+  <div><label class="lbl" for="code">Code</label><input id="code" class="txt" inputmode="numeric" autocomplete="one-time-code" style="max-width:200px;font-size:20px;letter-spacing:.15em" data-enter="verify"></div>
+  ${S.codeErr ? `<p class="err">${esc(S.codeErr)}</p>` : ''}<button class="btn primary" data-a="verify">Sign in</button><button class="linkbtn" data-a="to-signin">Use a different email</button></div></div>`;
+const deniedHtml = () => `<div class="page"><div class="panel narrow"><h1>Not on the outreach team yet</h1><p><b>${esc(S.me.email)}</b> isn't on the outreach team. Ask the Listos admin to add this email under Settings, then sign in again.</p><button class="linkbtn" data-a="signout">Sign out</button></div></div>`;
+
+function listHtml() {
+  if (!S.list) return '<div class="page"><div class="panel"><p class="muted">Loading the list…</p></div></div>';
+  const f = S.f, r = rows(), deep = (S.me.deep_dive_counties || []);
+  const scopeAll = (S.list || []).filter(x => f.scope === 'all' || x.n_latest > 0);
+  const counts = {}; scopeAll.forEach(x => { counts[st(x)] = (counts[st(x)] || 0) + 1; });
+  const done = scopeAll.length - (counts.todo || 0);
+  const order = ['invited', 'ready', 'contact_found', 'researching', 'not_org', 'duplicate', 'defunct', 'todo'];
+  return `<div class="page">
+    <section class="panel prog" aria-label="Progress">
+      <div class="row" style="justify-content:space-between"><h2>${done.toLocaleString()} of ${scopeAll.length.toLocaleString()} worked on</h2><span class="small muted">${(counts.invited || 0)} invited · ${(counts.ready || 0)} waiting for approval</span></div>
+      <div class="pbar" role="img" aria-label="${order.map(k => STATUS[k] + ' ' + (counts[k] || 0)).join(', ')}">${order.filter(k => counts[k]).map(k => `<i style="flex:${counts[k]};background:${STATUS_COLOR[k]}" title="${STATUS[k]}: ${counts[k]}"></i>`).join('')}</div>
+      <div class="legend">${order.map(k => `<span><i style="background:${STATUS_COLOR[k]}"></i>${STATUS[k]} <b>${counts[k] || 0}</b></span>`).join('')}</div>
+    </section>
+    <section class="panel" aria-label="Filters" style="display:flex;flex-direction:column;gap:12px">
+      <div class="row" style="justify-content:space-between">
+        <div class="seg" role="group" aria-label="Which years"><button data-a="f" data-k="scope" data-v="latest" aria-pressed="${f.scope === 'latest'}">Named in ${esc(S.me.latest_label || 'the last survey')}</button><button data-a="f" data-k="scope" data-v="all" aria-pressed="${f.scope === 'all'}">Named in any year</button></div>
+        <div class="row"><label class="check"><input type="checkbox" data-c="contact" ${f.contact ? 'checked' : ''}> Has a contact email</label><label class="check"><input type="checkbox" data-c="mine" ${f.mine ? 'checked' : ''}> Only mine</label></div>
+      </div>
+      <div class="filters">
+        <div><label class="lbl" for="ft">Type</label><select id="ft" class="txt" data-c="type"><option value="">All types</option>${TYPES.map(t => `<option${f.type === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+        <div><label class="lbl" for="fc">County</label><select id="fc" class="txt" data-c="county"><option value="">All counties</option>${deep.length ? `<optgroup label="Deep-dive counties">${deep.map(c => `<option value="${esc(c)}"${f.county === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</optgroup>` : ''}<optgroup label="All counties">${COUNTIES.filter(c => !deep.includes(c)).map(c => `<option${f.county === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}<option value="_statewide"${f.county === '_statewide' ? ' selected' : ''}>Statewide or unknown</option></optgroup></select></div>
+        <div><label class="lbl" for="fp">Named for</label><select id="fp" class="txt" data-c="topic"><option value="">Any topic</option>${Object.entries(TOPICS).map(([k, v]) => `<option value="${k}"${f.topic === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
+        <div><label class="lbl" for="fs">Status</label><select id="fs" class="txt" data-c="status"><option value="open"${f.status === 'open' ? ' selected' : ''}>Still to finish</option><option value="all"${f.status === 'all' ? ' selected' : ''}>Everything</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${f.status === k ? ' selected' : ''}>${esc(v)}</option>`).join('')}<option value="flagged"${f.status === 'flagged' ? ' selected' : ''}>Flagged for cleanup</option></select></div>
+        <div><label class="lbl" for="fo">Sort</label><select id="fo" class="txt" data-c="sort"><option value="named"${f.sort === 'named' ? ' selected' : ''}>Most named first</option><option value="az"${f.sort === 'az' ? ' selected' : ''}>A to Z</option><option value="recent"${f.sort === 'recent' ? ' selected' : ''}>Recently updated</option></select></div>
+        <div><label class="lbl" for="fq">Search</label><input id="fq" class="txt" type="search" placeholder="Name or who named it" value="${esc(f.q)}" data-i="q"></div>
+      </div>
+      <div class="row" style="justify-content:space-between"><p class="small"><b>${r.length.toLocaleString()}</b> organizations match${f.type || f.county || f.topic || f.contact || f.mine || f.q || f.status !== 'open' ? ` · <button class="linkbtn" data-a="clear">Clear filters</button>` : ''}</p>
+        <div class="row"><button class="btn" data-a="refresh">Refresh</button><button class="btn" data-a="csv" ${r.length ? '' : 'disabled'}>Download (CSV)</button></div></div>
+    </section>
+    <div class="list">${r.slice(0, S.shown).map(rowHtml).join('') || (S.loadErr ? '<div class="panel"><p><strong>The list didn\'t load.</strong> ' + esc(S.loadErr) + '</p><p class="muted">Press Refresh to try again. If it keeps happening, tell the Listos admin.</p></div>' : '<div class="panel"><p class="muted">Nothing matches these filters.</p></div>')}</div>
+    ${r.length > S.shown ? `<button class="btn" style="align-self:center" data-a="more">Show more (${(r.length - S.shown).toLocaleString()} left)</button>` : ''}
+    <p class="hint">Marking someone "Ready" sends them to the Listos admin for approval. Approved invitations appear in the survey's People list, and that person can sign in at the survey address with that email.</p>
+  </div>`;
+}
+function rowHtml(x) {
+  const w = x.work || {}, s = st(x), open = S.open === x.id, mine = w.claimed_email && w.claimed_email === S.me.email;
+  return `<article class="orow" id="row-${x.id}">
+    <button class="ohead" data-a="toggle" data-id="${x.id}" aria-expanded="${open}">
+      <span><span class="oname">${esc(x.name)}</span>
+        <span class="ometa"><span class="tchip">${esc(x.type)}</span><span>${esc(x.county || 'Statewide or unknown county')}</span>
+          <span class="nums" title="Organizations that named it in 2023, 2024, 2025">Named by ${['2023', '2024', '2025'].map(y => (x.named || {})[y] || '–').join(' · ')}</span>
+          ${w.claimed_email ? `<span>${mine ? 'You are working on this' : esc(w.claimed_email) + ' is working on this'}</span>` : ''}
+          ${w.contact_email ? `<span>✉ ${esc(w.contact_email)}</span>` : (x.suggested_contacts || []).length ? '<span>✉ suggested by a partner</span>' : ''}</span></span>
+      <span class="pill s-${s}">${esc(STATUS[s])}</span></button>
+    ${open ? editorHtml(x) : ''}</article>`;
+}
+function editorHtml(x) {
+  const w = x.work || {}, d = draft(x.id), s = st(x), locked = s === 'invited';
+  const search = 'https://www.google.com/search?q=' + encodeURIComponent('"' + x.name + '" ' + (x.county ? x.county + ' County ' : '') + 'California');
+  return `<div class="editor">
+    <div class="ctx">
+      ${w.returned_note ? `<div class="box amber"><b>Sent back by the admin:</b> ${esc(w.returned_note)}</div>` : ''}
+      <div><h3>Who named it</h3><ul>${(x.namers || []).map(n => `<li>${esc(n.name)}${n.county ? ' <span class="muted">· ' + esc(n.county) + '</span>' : ''}</li>`).join('')}</ul>${x.n_total > 5 ? `<p class="small muted">and ${x.n_total - 5} more</p>` : ''}</div>
+      <div><h3>Named for</h3><p>${(x.topics || '').split(',').filter(Boolean).map(t => esc(TOPICS[t] || t)).join(', ') || '–'}</p></div>
+      ${x.responded ? `<p class="small muted">Took the ${esc(x.responded)} survey.</p>` : ''}
+      ${(x.suggested_contacts || []).length ? `<div><h3>Contacts partners suggested</h3><p>${x.suggested_contacts.map(esc).join(', ')}</p></div>` : ''}
+      <p><a href="${esc(search)}" target="_blank" rel="noopener">Search the web for this organization ↗</a></p>
+      <div><label class="lbl" for="ty-${x.id}">Type</label><select id="ty-${x.id}" class="txt" data-c="settype" data-id="${x.id}" ${locked ? 'disabled' : ''}>${TYPES.map(t => `<option${x.type === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+      <div class="row">${w.claimed_email && w.claimed_email === S.me.email ? `<button class="btn" data-a="claim" data-id="${x.id}" data-v="0" ${locked ? 'disabled' : ''}>Stop working on this</button>` : `<button class="btn" data-a="claim" data-id="${x.id}" data-v="1" ${locked ? 'disabled' : ''}>${w.claimed_email ? 'Take this over' : "I'm working on this"}</button>`}</div>
+      ${w.updated_email ? `<p class="small muted">Last updated by ${esc(w.updated_email)}, ${esc(fmt(w.updated_at))}</p>` : ''}
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${locked ? '<div class="box">Invited. This organization is now in the survey\'s People list.</div>' : ''}
+      <div class="form">
+        <div><label class="lbl" for="cn-${x.id}">Contact name</label><input id="cn-${x.id}" class="txt" value="${esc(d.contact_name)}" data-d="contact_name" data-id="${x.id}" ${locked ? 'disabled' : ''}></div>
+        <div><label class="lbl" for="ct-${x.id}">Title</label><input id="ct-${x.id}" class="txt" value="${esc(d.contact_title)}" data-d="contact_title" data-id="${x.id}" ${locked ? 'disabled' : ''}></div>
+        <div><label class="lbl" for="ce-${x.id}">Email</label><input id="ce-${x.id}" class="txt" type="email" value="${esc(d.contact_email)}" placeholder="${esc((x.suggested_contacts || [])[0] || '')}" data-d="contact_email" data-id="${x.id}" ${locked ? 'disabled' : ''}></div>
+        <div><label class="lbl" for="cp-${x.id}">Phone</label><input id="cp-${x.id}" class="txt" type="tel" value="${esc(d.contact_phone)}" data-d="contact_phone" data-id="${x.id}" ${locked ? 'disabled' : ''}></div>
+        <div class="full"><label class="lbl" for="cw-${x.id}">Website</label><input id="cw-${x.id}" class="txt" value="${esc(d.website)}" data-d="website" data-id="${x.id}" ${locked ? 'disabled' : ''}></div>
+        <div class="full"><label class="lbl" for="cx-${x.id}">Notes</label><textarea id="cx-${x.id}" class="txt" data-d="notes" data-id="${x.id}" ${locked ? 'disabled' : ''}>${esc(d.notes)}</textarea></div>
+      </div>
+      ${locked ? '' : `<div class="row"><button class="btn primary" data-a="save" data-id="${x.id}" ${S.busy ? 'disabled' : ''}>Save</button><span class="small muted">Saves the contact details and notes.</span></div>
+      <div><p class="lbl">Status</p><div class="status-btns">
+        ${['todo', 'researching', 'contact_found'].map(k => `<button class="btn" aria-pressed="${s === k}" data-a="status" data-id="${x.id}" data-v="${k}">${STATUS[k]}</button>`).join('')}
+        <button class="btn" aria-pressed="${s === 'ready'}" data-a="status" data-id="${x.id}" data-v="ready">Ready to invite</button></div>
+        <p class="small muted" style="margin-top:6px">"Ready to invite" needs an email and sends it to the admin for approval.</p></div>
+      <div><p class="lbl">Flag for cleanup</p><div class="status-btns">
+        <button class="btn" aria-pressed="${s === 'not_org'}" data-a="status" data-id="${x.id}" data-v="not_org">Not a real organization</button>
+        <button class="btn" aria-pressed="${s === 'defunct'}" data-a="status" data-id="${x.id}" data-v="defunct">No longer exists</button>
+        <button class="btn" aria-pressed="${s === 'duplicate'}" data-a="dup-open" data-id="${x.id}">Duplicate of…</button></div>
+        ${s === 'duplicate' && w.duplicate_of_name ? `<p class="small" style="margin-top:6px">Marked as the same as <b>${esc(w.duplicate_of_name)}</b>.</p>` : ''}
+        ${S.dupOpen === x.id ? `<div style="margin-top:8px"><label class="lbl" for="dupq">Which organization is it the same as?</label><input id="dupq" class="txt" placeholder="Type a name" value="${esc(S.dupQ)}" data-i="dup"><div class="results" id="dupres">${dupHtml()}</div></div>` : ''}</div>`}
+    </div></div>`;
+}
+
+// ---------------------------------------------------------------- events
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, id = b.dataset.id;
+  if (a === 'send') return sendCode();
+  if (a === 'verify') return verify();
+  if (a === 'pw') return pwSignIn();
+  if (a === 'show-pw') { S.showPw = true; render(); const p = document.getElementById('pw'); p && p.focus(); return; }
+  if (a === 'to-signin') { S.view = 'signin'; return render(); }
+  if (a === 'signout') return sb.auth.signOut();
+  if (a === 'f') { S.f[b.dataset.k] = b.dataset.v; S.shown = 40; saveState(); return render(); }
+  if (a === 'clear') { Object.assign(S.f, { type: '', county: '', topic: '', status: 'open', contact: false, mine: false, q: '' }); saveState(); return render(); }
+  if (a === 'more') { S.shown += 40; return render(); }
+  if (a === 'refresh') { S.list = null; render(); return loadList(); }
+  if (a === 'csv') return downloadCsv();
+  if (a === 'toggle') { S.open = S.open === id ? null : id; S.dupOpen = null; S.dupQ = ''; S.dupRes = []; render(); const el = document.getElementById('row-' + id); if (el && S.open) el.scrollIntoView({ block: 'nearest' }); return; }
+  if (a === 'claim') return save(id, { claim: b.dataset.v === '1', status: st(S.list.find(x => x.id === id)) === 'todo' && b.dataset.v === '1' ? 'researching' : undefined }, b.dataset.v === '1' ? "You're working on this one." : 'Released.');
+  if (a === 'save') return save(id, changed(id), 'Saved.');
+  if (a === 'status') {
+    const d = draft(id), patch = Object.assign(changed(id), { status: b.dataset.v });
+    if (b.dataset.v === 'ready' && !d.contact_email.trim()) { const sug = (S.list.find(x => x.id === id).suggested_contacts || [])[0]; if (sug) patch.contact_email = sug; }
+    return save(id, patch, b.dataset.v === 'ready' ? 'Sent to the admin for approval.' : 'Status updated.');
+  }
+  if (a === 'dup-open') { S.dupOpen = S.dupOpen === id ? null : id; S.dupQ = ''; S.dupRes = []; render(); const el = document.getElementById('dupq'); el && el.focus(); return; }
+  if (a === 'dup-pick') { const target = b.dataset.id, org = S.dupOpen; S.dupOpen = null; return save(org, Object.assign(changed(org), { status: 'duplicate', duplicate_of: target }), 'Flagged as a duplicate of ' + b.dataset.name + '.'); }
+});
+document.addEventListener('change', e => {
+  const el = e.target, c = el.dataset.c; if (!c) return;
+  if (c === 'settype') return save(el.dataset.id, { type: el.value }, 'Type updated.');
+  S.f[c] = el.type === 'checkbox' ? el.checked : el.value; S.shown = 40; saveState(); render();
+});
+let qT = null;
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.d) { draft(el.dataset.id)[el.dataset.d] = el.value; (S.dirty[el.dataset.id] = S.dirty[el.dataset.id] || {})[el.dataset.d] = true; return; }
+  if (el.dataset.i === 'q') { S.f.q = el.value; S.shown = 40; clearTimeout(qT); qT = setTimeout(render, 200); }
+  if (el.dataset.i === 'dup') dupSearch(el.value);
+});
+document.addEventListener('keydown', e => {
+  const k = e.target.dataset && e.target.dataset.enter; if (e.key !== 'Enter' || !k) return;
+  e.preventDefault(); if (k === 'send') sendCode(); if (k === 'verify') verify(); if (k === 'pw') pwSignIn();
+});
+init();
+</script>
+</body>
+</html>

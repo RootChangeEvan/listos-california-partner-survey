@@ -8,11 +8,12 @@ Listos Pando Build
 | | |
 |---|---|
 | Client / group | listos |
-| Last deployed | 2026-11-12 16:00 by RootChangeEvan |
+| Last deployed | 2026-12-01 16:15 by RootChangeEvan |
 | History | [CHANGELOG.md](CHANGELOG.md) |
 
 ### Files
 - `index.html`
+- `outreach.html`
 <!-- deployer:end -->
 
 Listos Pando Build
