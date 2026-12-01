@@ -138,6 +138,15 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 textarea.txt{min-height:150px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
 .adminbar .nav{font-weight:600}
 .toast-ok{background:#084C49}
+.fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"+";flex:none;width:26px;height:26px;border:1px solid #9AA6A3;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#3D4A4F}
+.fold[open]>summary::after{content:"\2212"}
+.fold>summary:focus-visible{outline:2px solid #0B6763;outline-offset:3px;border-radius:6px}
+.fold[open]>summary{margin-bottom:12px}
+.howto{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:8px}
+.testorgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.testorg{border:1px dashed #B5651D;background:#FFFBF4;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .result-listed{color:#3D4A4F;background:#F4F5F3}.result-listed small{display:block;font-size:13px;color:#56636A}
 .rv{display:flex;flex-direction:column;gap:10px}
 .rvt{border:1px solid #D9DEDC;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
@@ -205,7 +214,7 @@ const S = {
   org: null, resp: null, priorResp: null, priorBy: '', priorSummary: '', people: [], log: [],
   profile: null, bar: {}, barTouched: {}, ties: [], sugg: null, contacts: {}, corrections: {},
   step: 0, ui: {}, query: '', results: [], newOrgName: '', adminQuery: '', adminResults: [],
-  saving: 0, savedAt: null, contactErr: {}, help: '', closes: null, progress: null, sending: false, starting: false, codeNote: '', req: null, reqQ: '', reqRes: []
+  saving: 0, savedAt: null, contactErr: {}, fold: {}, confirmReset: null, help: '', closes: null, progress: null, sending: false, starting: false, codeNote: '', req: null, reqQ: '', reqRes: []
 };
 
 // ------------------------------------------------------------------ helpers
@@ -300,6 +309,7 @@ async function afterSignInInner() {
   try {
     const res = await q(sb.rpc('claim_access'), 'Checking your access');
     S.access = res; S.email = res.email || S.email; S.isAdmin = !!res.is_admin; S.orgs = res.orgs || [];
+    if (res.is_admin) return openAdmin('dashboard');
     if (res.status === 'member') {
       if (S.orgs.length === 1) return openOrg(S.orgs[0].id);
       return setView('pickorg');
@@ -315,7 +325,7 @@ async function signOut() { await sb.auth.signOut(); }
 // ------------------------------------------------------------------ organization page
 async function openOrg(orgId) {
   S.ui = {}; S.step = 0; S.query = ''; S.results = [];
-  const org = await q(sb.from('organizations').select('id,name').eq('id', orgId).single(), 'Loading organization');
+  const org = await q(sb.from('organizations').select('id,name,is_test').eq('id', orgId).single(), 'Loading organization');
   S.org = org;
   const resps = await q(sb.from('responses').select('id,cycle_id,source,status,submitted_at,submitted_by,respondent_name,prefilled_from,edited_after_submit').eq('org_id', orgId).order('cycle_id'), 'Loading responses');
   S.resp = resps.find(r => r.source === 'survey' && r.cycle_id === 4) || null;
@@ -694,27 +704,45 @@ function viewHome() {
   if (submitted && S.resp.edited_after_submit) intro = `<p>You changed answers after submitting on ${esc(fmtDay(S.resp.submitted_at))}. Your changes are saved. Please review and resubmit to tell us you're done.${esc(closesText())}</p>`;
   else if (submitted) intro = `<p>Submitted on ${esc(fmtDay(S.resp.submitted_at))}. Thank you. Anyone at your organization can still make changes${S.closes ? ' until ' + esc(fmtDay(S.closes)) : ' until the survey closes'}.</p>`;
   else if (started) intro = `<p>${pr && pr.carried ? `<span class="prog-line">${pr.done} of ${plural(pr.carried, 'partner', 'partners')} from ${PRIOR_LABEL} answered${pr.added ? ' · ' + plural(pr.added, 'new partner', 'new partners') + ' added' : ''}.</span> ` : pr && pr.added ? `<span class="prog-line">${plural(pr.added, 'partner', 'partners')} added so far.</span> ` : ''}Your answers are saved and will be included even if you don't submit. Submitting tells us they're complete.${esc(closesText())}</p>`;
-  else if (hasPrior) intro = `<p>Your organization's ${PRIOR_LABEL} answers${by} are already filled in. Tell us what has changed: confirm or update each partner, and add new ones. Updating usually takes about 10 minutes, and you can stop and come back at any time.${esc(closesText())}</p>`;
+  else if (hasPrior) intro = `<div class="about"><p><strong>Welcome back.</strong> Each year Listos California, Valley Vision and Root Change ask partners which organizations they work with, to map where support across the state is strong and where there are gaps. ${esc(S.org.name)} took part in ${PRIOR_LABEL}${S.priorBy ? ', when ' + esc(S.priorBy) + ' answered for your organization' : ''}.</p>
+      <p>You don't need to remember what was said last time: we've filled in your organization's ${PRIOR_LABEL} answers, and you'll go through them one by one and tell us what has changed.</p>
+      <h3 style="margin-top:4px">How it works</h3>
+      <ol class="howto">
+        <li><strong>Check your organization's details.</strong> Counties, languages, groups you work with and strengths are filled in from ${PRIOR_LABEL}. Organizations change, so please look at each one and update it.</li>
+        <li><strong>Go through five topics,</strong> such as emergency updates. For each, you'll see the partners named last year: tell us whether you still work with them (Yes, No or Not sure), then add any new ones.</li>
+        <li><strong>Say what makes the work hard</strong> on each topic, if you like. It's optional.</li>
+        <li><strong>Review the list and submit.</strong></li>
+      </ol>
+      <p>Updating usually takes about 10 minutes. Your answers save as you go, so you can stop and come back at any time.${esc(closesText())}</p></div>`;
   else intro = `<div class="about"><p><strong>About this survey.</strong> Listos California helps community groups across the state get ready for disasters. Each year, Valley Vision and Root Change map which organizations work together, so Listos can see where support is strong and where there are gaps.</p>
-      <p>${esc(S.org.name)} is part of this network, as a Listos partner or because other organizations named you as one of theirs, so we'd like to hear from you too. You'll tell us a little about your organization, then list the organizations or people you work with on five topics, such as getting emergency updates.</p>
-      <p>It takes about 15 minutes, and you can stop and come back at any time.${esc(closesText())}</p>${helpLine()}</div>`;
+      <p>${esc(S.org.name)} is part of this network, as a Listos partner or because other organizations named you as one of theirs, so we'd like to hear from you too. There are no right or wrong answers, and you don't need to look anything up.</p>
+      <h3 style="margin-top:4px">How it works</h3>
+      <ol class="howto">
+        <li><strong>Tell us about your organization:</strong> where you're based, the counties and communities you serve, and what you do best.</li>
+        <li><strong>Go through five topics,</strong> such as emergency updates. For each, list the organizations or people you turn to. Start typing a name and pick it from the list, or add it if it's new to us. Most organizations list 2 to 6 per topic, and it's fine to list none.</li>
+        <li><strong>Say what makes the work hard</strong> on each topic, if you like. It's optional.</li>
+        <li><strong>Review your list and submit.</strong></li>
+      </ol>
+      <p>It takes about 15 minutes. Your answers save as you go, so you can stop and come back at any time.${esc(closesText())}</p>${helpLine()}</div>`;
   return `<div class="page">
-  ${S.isAdmin && !S.orgs.some(o => o.id === S.org.id) ? `<div class="box box-amber small" style="margin-bottom:16px">You're viewing this organization as a Listos admin. Changes you make are saved to its survey.</div>` : ''}
+  ${S.org.is_test ? `<div class="testbanner"><span><strong>Test organization.</strong> Use it to try the survey as a ${S.priorResp ? 'returning' : 'first-time'} organization would see it. Its answers are left out of the dashboard, the partner search and every list.</span><span class="row"><button class="btn sm" data-action="test-reset" data-id="${S.org.id}">Start over</button>${S.isAdmin ? '<button class="btn sm" data-action="admin-tab" data-v="dashboard">Admin dashboard</button>' : ''}</span></div>`
+    : S.isAdmin && !S.orgs.some(o => o.id === S.org.id) ? `<div class="box box-amber small" style="margin-bottom:16px">You're viewing this organization as a Listos admin. Changes you make are saved to its survey.</div>` : ''}
+  ${S.confirmReset === S.org.id ? resetConfirmHtml(S.org) : ''}
   <div class="orghead"><div><p class="eyebrow">Your organization</p><h1>${esc(S.org.name)}</h1></div><span class="${cls}">${st}</span></div>
   <div class="grid2"><div class="col-main"><div class="panel stack">
     <h2>Your ${CYCLE_LABEL} survey</h2>
     ${intro}
-    ${hasPrior && !started ? `<div class="box"><strong>From your ${PRIOR_LABEL} survey:</strong> ${esc(S.priorSummary)}</div>` : ''}
+    ${hasPrior && !started ? `<div class="box"><strong>Filled in from your ${PRIOR_LABEL} survey:</strong> ${esc(S.priorSummary)}</div>` : ''}
     <div class="row"><button class="btn primary" data-action="start" ${S.starting ? 'disabled' : ''}>${startLabel}</button></div>
     ${hasPrior || started ? helpLine() : ''}
     <div class="consent"><p><strong>How your answers are used.</strong> Your organization's answers go to Valley Vision and Root Change for the Listos California network study. Reports and network maps may show your organization's name and its connections. Answers are kept so you can update them in future rounds, and anyone at your organization who signs in can see and edit them.</p></div>
   </div></div>
   <div class="col-side">
-    <div class="panel stack" style="gap:10px"><h3>People with access</h3>
-      ${S.people.length ? S.people.map(p => `<div class="person"><strong>${esc(p.display_name || p.email)}</strong>${p.display_name ? `<span class="small muted">${esc(p.email)}</span>` : ''}<span class="small muted">${p.last_sign_in ? 'Last signed in ' + esc(fmtTime(p.last_sign_in)) : 'Not signed in to the new survey yet'}</span></div>`).join('') : '<p class="small muted">Only Listos admins so far.</p>'}
-      <p class="small muted">Anyone at your organization can edit. Every change is logged.</p></div>
-    <div class="panel stack" style="gap:8px"><h3>Recent changes</h3>
-      ${S.log.length ? S.log.map(l => `<div class="logitem"><span class="logtime">${esc(l.t)}</span><span><strong>${esc(l.who)}</strong> ${esc(l.text)}</span></div>`).join('') : '<p class="small muted">No changes yet.</p>'}</div>
+    <details class="panel fold"${S.fold.people ? ' open' : ''} data-fold="people"><summary><h3>People with access <span class="muted small">(${S.people.length})</span></h3></summary>
+      <div class="stack" style="gap:10px">${S.people.length ? S.people.map(p => `<div class="person"><strong>${esc(p.display_name || p.email)}</strong>${p.display_name ? `<span class="small muted">${esc(p.email)}</span>` : ''}<span class="small muted">${p.last_sign_in ? 'Last signed in ' + esc(fmtTime(p.last_sign_in)) : 'Not signed in to the new survey yet'}</span></div>`).join('') : '<p class="small muted">Only Listos admins so far.</p>'}
+      <p class="small muted">Anyone at your organization can edit. Every change is logged.</p></div></details>
+    <details class="panel fold"${S.fold.log ? ' open' : ''} data-fold="log"><summary><h3>Recent changes <span class="muted small">(${S.log.length})</span></h3></summary>
+      <div class="stack" style="gap:8px">${S.log.length ? S.log.map(l => `<div class="logitem"><span class="logtime">${esc(l.t)}</span><span><strong>${esc(l.who)}</strong> ${esc(l.text)}</span></div>`).join('') : '<p class="small muted">No changes yet.</p>'}</div></details>
   </div></div></div>`;
 }
 
@@ -756,7 +784,8 @@ function profileHtml() {
   const p = S.profile;
   const roleIsOther = p.org_role && !ROLES.slice(0, -1).includes(p.org_role);
   return `<div class="field"><p class="eyebrow">Section 1</p><h2>About your organization</h2>
-    <p class="muted">${S.priorResp ? `We've filled this in from ${S.priorBy ? esc(S.priorBy) + "'s " : 'your '}${PRIOR_LABEL} response. Change anything that's out of date.` : 'Tell us a little about your organization.'}</p></div>
+    ${S.priorResp ? `<div class="box"><p><strong>Please check each answer below.</strong> They're filled in from ${S.priorBy ? esc(S.priorBy) + "'s " : 'your '}${PRIOR_LABEL} response, and a lot can change in a year: counties served, languages, the groups you work with. Update anything that's different now. Your role is left blank because it's about you, the person filling this in.</p></div>`
+      : '<p class="muted">Tell us a little about your organization. All questions are optional, but they help us understand your work.</p>'}</div>
   <div class="field"><label class="lbl" for="homecounty" style="font-size:16px">Where is your organization based?</label>
     <p class="small muted">The county of your main office. This can be different from the counties you serve.</p>
     <select id="homecounty" class="txt" style="max-width:360px" data-change="home"><option value="">Choose a county</option>${COUNTIES.concat(['Outside California']).map(c => `<option${p.home_county === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
@@ -944,6 +973,7 @@ async function openAdmin(tab) {
 }
 async function loadDash() {
   A.dashLoading = true; A.dashErr = ''; render();
+  sb.rpc('admin_test_orgs').then(r => { if (r.data) { A.testOrgs = r.data; render(); } });
   try { A.dash = await q(sb.rpc('admin_dashboard'), 'Loading the dashboard'); if (!A.oq) sb.rpc('admin_outreach_queue').then(r => { if (r.data) { A.oq = r.data; render(); } }); }
   catch (e) { A.dashErr = e.message; }
   A.dashLoading = false; render();
@@ -1056,6 +1086,27 @@ const invResultsHtml = i => (A.inv.searchRes[i] || []).map(o => `<button class="
 let peopleTimer = null;
 function onPeopleSearch(v) { A.peopleQ = v; clearTimeout(peopleTimer); peopleTimer = setTimeout(loadPeople, 350); }
 
+// ---- test organizations: try the survey as a new or a returning organization
+const TEST_STATUS = { not_started: 'Opened, not started', saved: 'In progress', submitted: 'Submitted' };
+function testPanelHtml() {
+  const T = A.testOrgs || [];
+  if (!T.length) return '';
+  return `<section class="panel stack" aria-label="Test the survey"><div><h2>Test the survey as a partner</h2>
+    <p class="small muted">Two test organizations show what partners see. Their answers are left out of the dashboard, the partner search and every list. Start over at any time.</p></div>
+    <div class="testorgs">${T.map(o => `<div class="testorg"><div><b>${esc(o.name)}</b><p class="small muted">${o.returning ? 'Returning: has made-up ' + PRIOR_LABEL + ' answers to update' : 'First-time: nothing filled in'} · ${esc(o.status ? TEST_STATUS[o.status] : 'Not opened yet')}</p></div>
+      ${S.confirmReset === o.id ? resetConfirmHtml(o) : `<div class="row"><button class="btn primary sm" data-action="open-org" data-id="${o.id}">Open as a partner</button>${o.status ? `<button class="btn sm" data-action="test-reset" data-id="${o.id}">Start over</button>` : ''}</div>`}</div>`).join('')}</div></section>`;
+}
+const resetConfirmHtml = o => `<div class="box box-amber stack" role="alert" style="margin-bottom:12px"><p><strong>Start ${esc(o.name)} over?</strong> This deletes its ${CYCLE_LABEL} test answers and change history${o.returning || S.priorResp ? ", so it starts again from the made-up " + PRIOR_LABEL + " answers" : ''}.</p>
+  <div class="row"><button class="btn sm primary" data-action="test-reset-yes" data-id="${o.id}">Yes, start over</button><button class="btn sm" data-action="test-reset-no">Cancel</button></div></div>`;
+async function resetTestOrg(id) {
+  try {
+    await q(sb.rpc('admin_reset_test_org', { p_org: id }), 'Starting over');
+    S.confirmReset = null; toast('Test organization reset.', true);
+    if (S.view === 'home' && S.org && S.org.id === id) await openOrg(id);
+    else { A.testOrgs = null; loadDash(); }
+  } catch (e) { toast(e.message); }
+}
+
 // ---- views
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
 function viewAdmin() {
@@ -1085,6 +1136,7 @@ function dashHtml() {
   const counties = d.counties.filter(c => A.ctyAll ? (c.prior || c.invited || c.started) : c.deep)
     .sort((a, b) => (b.deep - a.deep) || (b.prior - a.prior) || a.county.localeCompare(b.county));
   return `<div class="stack">
+    ${testPanelHtml()}
     <div class="row" style="justify-content:space-between"><p class="muted small">${d.cycle.opens ? 'Open ' + esc(d.cycle.opens) + (d.cycle.closes ? ' to ' + esc(d.cycle.closes) : '') + ' · ' : ''}Names of organizations that named a respondent are ${d.show_names ? '<b>shown</b>' : '<b>hidden</b> (counts only)'}.</p>
       <button class="btn sm" data-action="dash-refresh" ${A.dashLoading ? 'disabled' : ''}>${A.dashLoading ? 'Refreshing…' : 'Refresh'}</button></div>
     <section class="tiles" aria-label="Headline numbers">
@@ -1397,6 +1449,9 @@ document.addEventListener('click', async e => {
     case 'set-add-outreach': { const e3 = (A.newOutreach || '').trim().toLowerCase(); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e3)) return toast('Enter a full email address.'); A.newOutreach = ''; return saveSettings({ outreach_emails: (A.set.outreach_emails || []).concat(e3) }, e3 + ' can now sign in to the outreach list.'); }
     case 'set-rm-outreach': return saveSettings({ outreach_emails: (A.set.outreach_emails || []).filter(x => x !== b.dataset.v) }, b.dataset.v + ' is no longer on the outreach team.');
     case 'set-rm-admin': return saveSettings({ admin_emails: (A.set.admin_emails || []).filter(x => x !== b.dataset.v) }, b.dataset.v + ' is no longer an admin.');
+    case 'test-reset': S.confirmReset = id; return render();
+    case 'test-reset-no': S.confirmReset = null; return render();
+    case 'test-reset-yes': return resetTestOrg(id);
     case 'inv-ok': { const r = A.inv.rows[+b.dataset.row]; r.needsCheck = false; return render(); }
     case 'copy-link': { const u = SURVEY_URL(); try { await navigator.clipboard.writeText(u); toast('Survey link copied.', true); } catch (err) { toast('Copy this link: ' + u, true); } return; }
     case 'test-off': await saveSettings({ test_password_signin: false }, 'Testing password sign-in is off. The link is gone from the sign-in page.'); return;
@@ -1436,6 +1491,7 @@ document.addEventListener('input', e => {
   else if (el.dataset.input === 'new-outreach') A.newOutreach = el.value;
   else if (el.dataset.input === 'new-admin') A.newAdmin = el.value;
 });
+document.addEventListener('toggle', e => { const d = e.target; if (d && d.dataset && d.dataset.fold) S.fold[d.dataset.fold] = d.open; }, true);
 document.addEventListener('focusout', e => {
   const el = e.target, k = el.dataset && el.dataset.blur; if (!k) return;
   if (k === 'contact' && !el.value.trim() && S.contactErr[el.dataset.org]) { delete S.contactErr[el.dataset.org]; render(); }
