@@ -90,6 +90,9 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .result:first-child{border-top:none}.result:hover{background:#EEF1EF}
 .result-new{color:#084C49;font-weight:700;background:#E3F0EE;display:flex;align-items:center;gap:10px}.result-new:hover{background:#D3E8E5}
 .result-new .plus{flex:none;width:26px;height:26px;border-radius:50%;background:#0B6763;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.addtile{background:#EEF6F4;border:1px solid #BFDAD5;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
+.addtile h3{display:flex;align-items:center;gap:10px}.addtile .plus{flex:none;width:28px;height:28px;border-radius:50%;background:#0B6763;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;font-weight:400}
+.addtile .txt{background:#fff}
 .nomatch{padding:10px 14px;background:#FFFBF4;color:#6E3506;font-size:14px}
 .choice{display:inline-flex;align-items:center;gap:6px}.choice-on{background:#0B6763;border-color:#0B6763;color:#fff}.choice-on:hover{background:#084C49}
 .choice-off-on{background:#7C231E;border-color:#7C231E;color:#fff}.choice-warn-on{background:#8A4B0B;border-color:#8A4B0B;color:#fff}
@@ -938,8 +941,8 @@ function topicHtml(topic) {
   const listedHere = added.length || carried.some(t => t.outcome === 'kept') || items.some(i => i.answer === 'confirmed');
   // finish a new organization's details before adding the next one, so the page reads top to bottom
   const editing = added.find(t => S.ui['ed' + t.id]);
-  if (editing) return h + `<div class="field"><p class="small muted">Save or skip the details for ${esc(partnerName(editing))} above. Then you can add more organizations here.</p></div>` + barrierHtml(topic.id);
-  h += `<div class="field"><h3>${listedHere ? 'Any other organizations?' : 'Add an organization'}</h3><p class="small muted">${listedHere ? 'Start typing to add another. Add as many as apply.' : "Add as many as apply. Start typing, and we'll suggest organizations already in the system."}</p>
+  if (editing) return h + `<div class="addtile"><p class="small muted">Save or skip the details for ${esc(partnerName(editing))} above. Then you can add more organizations here.</p></div>` + barrierHtml(topic.id);
+  h += `<div class="addtile"><h3><span class="plus" aria-hidden="true">+</span>${listedHere ? 'Any other organizations?' : 'Add an organization'}</h3><p class="small muted">${listedHere ? 'Start typing to add another. Add as many as apply.' : "Add as many as apply. Start typing, and we'll suggest organizations already in the system."}</p>
     <label class="vh" for="ta">Organization name</label><input id="ta" class="txt" type="text" autocomplete="off" placeholder="Start typing an organization's name" value="${esc(S.query)}" data-input="search">
     <div id="ta-results">${searchResultsHtml()}</div></div>`;
   return h + barrierHtml(topic.id);
