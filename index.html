@@ -507,8 +507,10 @@ const setOutcome = (id, outcome) => save(async () => {
 });
 const answerSuggestion = (topic, orgId, answer) => save(async () => {
   await q(sb.rpc('answer_suggestion', { p_org: S.org.id, p_topic: topic, p_namer: orgId, p_answer: answer }), 'Saving answer');
-  delete S.ui['sg' + topic + orgId];
   await Promise.all([loadSuggestions(), loadTies()]);
+  S.justSaved = 'sg' + topic + orgId;
+  announce('Saved');
+  S.focusNext = { sel: `[data-action="sugg"][data-topic="${topic}"][data-org="${orgId}"][data-v="${answer}"]`, noScroll: true };
 });
 const addPartner = (orgId, isNew) => save(async () => {
   const topic = ORDER[S.step - 1].id;
@@ -849,14 +851,15 @@ function profileHtml() {
 function cardHtml(t) {
   const ui = S.ui;
   const nm = partnerName(t), isNewOrg = t.partner && t.partner.needs_review;
-  let meta = t.partner_type || (t.partner_groups && t.partner_groups.length) ? [t.partner_type].concat(t.partner_groups && t.partner_groups.length ? ['Works with ' + t.partner_groups.join(', ').toLowerCase()] : []).filter(Boolean).join(' · ') : (t.source === 'added' && isNewOrg ? 'New organization' : 'Type and groups already on file');
+  let meta = t.partner_type || (t.partner_groups && t.partner_groups.length) ? [t.partner_type].concat(t.partner_groups && t.partner_groups.length ? ['Works with ' + t.partner_groups.join(', ').toLowerCase()] : []).filter(Boolean).join(' · ') : (t.source === 'added' && isNewOrg ? 'New organization' : 'No type or groups on file yet');
   const origin = t.source === 'carried' ? 'From your ' + priorYear() + ' survey' + (S.priorBy ? ' · entered by ' + S.priorBy : '') : 'Added in this survey';
   const pills = { kept: [S.corrections[t.to_org] ? 'Still working together · correction suggested' : 'Still working together', 'pill-ok'], unsure: ['Not sure', 'pill-warn'], ended: ['No longer working together', 'pill-off'], mistake: ['Removed · entered by mistake', 'pill-off'] };
   const pill = t.source === 'added' ? ['Added', 'pill-ok'] : pills[t.outcome];
   const dim = ['ended', 'mistake'].includes(t.outcome);
   let body = '';
   if (t.source === 'carried') {
-    if (ui['co' + t.id]) body = detailsEditor(t.id, 'co', 'These details are shared by everyone who names this organization. Your correction goes to the Listos team to review.', 'Send correction');
+    if (ui['co' + t.id]) body = t.partner_type || (t.partner_groups || []).length ? detailsEditor(t.id, 'co', 'These details are shared by everyone who names this organization. Your correction goes to the Listos team to review.', 'Send correction')
+      : detailsEditor(t.id, 'co', 'What kind of organization is this, and who do they work with? Your answer goes to the Listos team to review.', 'Send details');
     else {
       // The three answers stay on the card; the chosen one is filled in with a check mark. Choosing another changes it.
       const o = t.outcome, no = ['ended', 'mistake'].includes(o) || ui['rm' + t.id];
@@ -870,7 +873,7 @@ function cardHtml(t) {
           <button class="btn sm${o === 'ended' ? ' choice-off-on' : ''}" data-action="outcome" data-id="${t.id}" data-v="ended">We stopped working together</button>
           <button class="btn sm${o === 'mistake' ? ' choice-off-on' : ''}" data-action="outcome" data-id="${t.id}" data-v="mistake">This was entered by mistake</button>
           <button class="linkbtn" data-action="cancel-rm" data-id="${t.id}">Cancel</button></div></div>` : ''}
-        ${!S.corrections[t.to_org] && o !== 'ended' && o !== 'mistake' ? `<div><button class="linkbtn" data-action="start-co" data-id="${t.id}">Suggest a correction to their details</button></div>` : ''}</div>`;
+        ${!S.corrections[t.to_org] && o !== 'ended' && o !== 'mistake' ? `<div><button class="linkbtn" data-action="start-co" data-id="${t.id}">${t.partner_type || (t.partner_groups || []).length ? 'Suggest a correction to their details' : 'Add their details'}</button></div>` : ''}</div>`;
     }
   } else if (t.source === 'added') {
     if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', 'Tell us a little about this organization, then save. You can skip this if you are not sure.', 'Save details');
@@ -898,16 +901,12 @@ function contactField(orgId) {
 function suggestionHtml(topic, item) {
   const key = 'sg' + topic + item.org_id;
   const pill = { confirmed: ['Working together', 'pill-ok'], declined_not_partner: ["We don't work with them", 'pill-off'], declined_unknown: ["We don't know them", 'pill-off'] }[item.answer];
-  let body;
-  if (!item.answer && S.ui[key]) body = `<div class="ask"><p class="ask-q">Which is closer?</p><div class="row">
-    <button class="btn sm" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="declined_not_partner">We don't work with them</button>
-    <button class="btn sm" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="declined_unknown">We don't know them</button>
-    <button class="linkbtn" data-action="sugg-cancel" data-key="${key}">Cancel</button></div></div>`;
-  else if (!item.answer) body = `<div class="ask"><p class="ask-q">Do you work with them on this?</p><div class="row">
-    <button class="btn sm amber" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="confirmed">Yes, we work together</button>
-    <button class="btn sm" data-action="sugg-no" data-key="${key}">No</button></div></div>`;
-  else body = (item.answer === 'confirmed' ? contactField(item.org_id) : '') + `<div><button class="linkbtn" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="">Undo</button></div>`;
-  return `<div class="card card-sug${item.answer && item.answer !== 'confirmed' ? ' card-dim' : ''}" id="card-s${topic}${item.org_id}"><div class="card-top"><div><p class="card-name">${esc(item.name)}</p>
+  // Same pattern as last time's organizations: the answers stay on the card and the chosen one is filled in.
+  const a = item.answer, b = (v, cls, label) => `<button class="btn sm choice${a === v ? ' ' + cls : ''}" aria-pressed="${a === v}" data-action="sugg" data-topic="${topic}" data-org="${item.org_id}" data-v="${v}">${a === v ? '<span aria-hidden="true">✓</span>' : ''}${label}</button>`;
+  const body = `<div class="ask"><p class="ask-q">Do you work with them on this?</p><div class="row">
+    ${b('confirmed', 'choice-on', 'Yes, we work together')}${b('declined_not_partner', 'choice-off-on', "We don't work with them")}${b('declined_unknown', 'choice-off-on', "We don't know them")}
+    ${S.justSaved === key ? `<span class="saved" id="saved-${key}">✓ Saved</span>` : ''}</div></div>` + (a === 'confirmed' ? contactField(item.org_id) : '');
+  return `<div class="card card-sug${item.answer && item.answer !== 'confirmed' ? ' card-dim' : ''}" id="card-s${topic}${item.org_id}" data-open="${item.answer ? 0 : 1}"><div class="card-top"><div><p class="card-name">${esc(item.name)}</p>
     <p class="card-meta">Named your organization for this topic in ${PRIOR_LABEL}</p><p class="card-origin">Suggested from their ${PRIOR_LABEL} answers</p></div>
     ${pill ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</div>${body}</div>`;
 }
@@ -1478,7 +1477,7 @@ document.addEventListener('click', async e => {
     case 'skip-ed': delete S.ui['ed' + id]; S.focusNext = { sel: '#ta', noScroll: true }; return render();
     case 'open-ed': { const t = tie(id); S.ui['ed' + id] = { type: t.partner_type || '', groups: (t.partner_groups || []).slice(0, 3) }; S.focusNext = { sel: '#pt' + id, noScroll: true }; return render(); }
     case 'remove-added': return removeAdded(id);
-    case 'sugg': return answerSuggestion(b.dataset.topic, b.dataset.org, b.dataset.v || null);
+    case 'sugg': if (b.getAttribute('aria-pressed') === 'true') return; return answerSuggestion(b.dataset.topic, b.dataset.org, b.dataset.v || null);
     case 'sugg-no': S.ui[b.dataset.key] = true; return render();
     case 'sugg-cancel': delete S.ui[b.dataset.key]; return render();
     case 'add-org': return addPartner(id, false);
