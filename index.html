@@ -846,7 +846,7 @@ function profileHtml() {
 function cardHtml(t) {
   const ui = S.ui;
   const nm = partnerName(t), isNewOrg = t.partner && t.partner.needs_review;
-  let meta = t.partner_type || (t.partner_groups && t.partner_groups.length) ? [t.partner_type].concat(t.partner_groups && t.partner_groups.length ? ['Works with ' + t.partner_groups.join(', ').toLowerCase()] : []).filter(Boolean).join(' · ') : (t.source === 'added' && isNewOrg ? 'New organization: add its details' : 'Type and groups already on file');
+  let meta = t.partner_type || (t.partner_groups && t.partner_groups.length) ? [t.partner_type].concat(t.partner_groups && t.partner_groups.length ? ['Works with ' + t.partner_groups.join(', ').toLowerCase()] : []).filter(Boolean).join(' · ') : (t.source === 'added' && isNewOrg ? 'New organization' : 'Type and groups already on file');
   const origin = t.source === 'carried' ? 'From your ' + priorYear() + ' survey' + (S.priorBy ? ' · entered by ' + S.priorBy : '') : 'Added in this survey';
   const pills = { kept: [S.corrections[t.to_org] ? 'Still working together · correction suggested' : 'Still working together', 'pill-ok'], unsure: ['Not sure', 'pill-warn'], ended: ['No longer working together', 'pill-off'], mistake: ['Removed · entered by mistake', 'pill-off'] };
   const pill = t.source === 'added' ? ['Added', 'pill-ok'] : pills[t.outcome];
@@ -870,8 +870,8 @@ function cardHtml(t) {
         ${!S.corrections[t.to_org] && o !== 'ended' && o !== 'mistake' ? `<div><button class="linkbtn" data-action="start-co" data-id="${t.id}">Suggest a correction to their details</button></div>` : ''}</div>`;
     }
   } else if (t.source === 'added') {
-    if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', '', 'Save details');
-    else body = contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this organization</button></div>`;
+    if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', 'Tell us a little about this organization, then save. You can skip this if you are not sure.', 'Save details');
+    else body = (isNewOrg && !t.partner_type && !(t.partner_groups || []).length ? `<div class="ask"><p class="ask-q">What kind of organization is this?</p><div><button class="btn sm" data-action="open-ed" data-id="${t.id}">Add its details</button></div></div>` : '') + contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this organization</button></div>`;
   }
   return `<div class="card${dim ? ' card-dim' : ''}" id="card-${t.id}" data-open="${t.source === 'carried' && t.outcome === 'not_confirmed' ? 1 : 0}"><div class="card-top"><div><p class="card-name">${esc(nm)}</p><p class="card-meta">${esc(meta)}</p><p class="card-origin">${esc(origin)}</p></div>
     ${pill ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</div>${body}</div>`;
@@ -883,7 +883,7 @@ function detailsEditor(id, kind, note, label) {
     <select id="pt${id}" class="txt" style="max-width:360px" data-change="ptype" data-kind="${kind}" data-id="${id}"><option value="">Choose a type</option>${PTYPES.map(p => `<option value="${esc(p[0])}"${e.type === p[0] ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select>
     <p class="lbl">Groups they work with (up to 3)</p>
     <div class="chips">${GROUPS.map(g => chip(g, e.groups.includes(g), 'gchip', `data-kind="${kind}" data-id="${id}" data-v="${esc(g)}"`, e.groups.length >= 3)).join('')}</div>
-    <div class="row"><button class="btn sm primary" data-action="${kind === 'co' ? 'send-co' : 'save-ed'}" data-id="${id}">${label}</button>${kind === 'co' ? `<button class="linkbtn" data-action="cancel-co" data-id="${id}">Cancel</button>` : ''}</div></div>`;
+    <div class="row"><button class="btn sm primary" data-action="${kind === 'co' ? 'send-co' : 'save-ed'}" data-id="${id}">${label}</button>${kind === 'co' ? `<button class="linkbtn" data-action="cancel-co" data-id="${id}">Cancel</button>` : `<button class="linkbtn" data-action="skip-ed" data-id="${id}">Skip for now</button>`}</div></div>`;
 }
 function contactField(orgId) {
   const bad = S.contactErr[orgId];
@@ -936,6 +936,9 @@ function topicHtml(topic) {
   else if (sugCount(topic.id)) h += `<div class="box box-amber">${plural(sugCount(topic.id), 'organization', 'organizations')} named you for this topic in ${PRIOR_LABEL}.</div>`;
   if (added.length) h += `<div class="sechead"><h3>Added this time</h3></div>` + added.map(cardHtml).join('');
   const listedHere = added.length || carried.some(t => t.outcome === 'kept') || items.some(i => i.answer === 'confirmed');
+  // finish a new organization's details before adding the next one, so the page reads top to bottom
+  const editing = added.find(t => S.ui['ed' + t.id]);
+  if (editing) return h + `<div class="field"><p class="small muted">Save or skip the details for ${esc(partnerName(editing))} above. Then you can add more organizations here.</p></div>` + barrierHtml(topic.id);
   h += `<div class="field"><h3>${listedHere ? 'Any other organizations?' : 'Add an organization'}</h3><p class="small muted">${listedHere ? 'Start typing to add another. Add as many as apply.' : "Add as many as apply. Start typing, and we'll suggest organizations already in the system."}</p>
     <label class="vh" for="ta">Organization name</label><input id="ta" class="txt" type="text" autocomplete="off" placeholder="Start typing an organization's name" value="${esc(S.query)}" data-input="search">
     <div id="ta-results">${searchResultsHtml()}</div></div>`;
@@ -1468,7 +1471,9 @@ document.addEventListener('click', async e => {
     case 'cancel-co': delete S.ui['co' + id]; return render();
     case 'send-co': return sendCorrection(id);
     case 'gchip': { const e2 = S.ui[b.dataset.kind + id], v = b.dataset.v; if (e2.groups.includes(v)) e2.groups = e2.groups.filter(x => x !== v); else if (e2.groups.length < 3) e2.groups.push(v); return render(); }
-    case 'save-ed': return saveNewDetails(id);
+    case 'save-ed': S.focusNext = { sel: '#ta' }; return saveNewDetails(id);
+    case 'skip-ed': delete S.ui['ed' + id]; S.focusNext = { sel: '#ta', noScroll: true }; return render();
+    case 'open-ed': { const t = tie(id); S.ui['ed' + id] = { type: t.partner_type || '', groups: (t.partner_groups || []).slice(0, 3) }; S.focusNext = { sel: '#pt' + id, noScroll: true }; return render(); }
     case 'remove-added': return removeAdded(id);
     case 'sugg': return answerSuggestion(b.dataset.topic, b.dataset.org, b.dataset.v || null);
     case 'sugg-no': S.ui[b.dataset.key] = true; return render();
