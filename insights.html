@@ -122,8 +122,20 @@ details.method ul{color:var(--text-2);font-size:14px;margin:12px 0 0;padding-lef
 .empty{color:var(--text-2)}
 .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .asof{font-size:12px;color:var(--text-3);margin-top:8px}.linkbtn-s{font:inherit;font-size:12px;background:none;border:none;color:var(--accent);text-decoration:underline;cursor:pointer;padding:0 2px}
+.osearch{position:relative;width:min(380px,100%)}.osearch .txt{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--text);min-height:44px}
+.ores{position:absolute;top:48px;left:0;right:0;z-index:4;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);overflow:hidden}.ores:empty{display:none}
+.ores button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;padding:10px 12px;border:none;border-top:1px solid var(--line);background:none;color:var(--text);cursor:pointer}.ores button:first-child{border-top:none}.ores button:hover{background:var(--surface-2)}.small-m{padding:10px 12px;font-size:13px;color:var(--text-2);margin:0}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap}.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line);color:var(--text-2)}.tag.ok{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.h3s{font-size:14px;font-weight:700;margin-bottom:8px}.mini-t td.zero{color:var(--text-3)}.mini-t th,.mini-t td{padding:7px 8px}
+ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.olink{font:inherit;background:none;border:none;padding:0;color:var(--accent);cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:2px}.olink.strong{font-weight:700;text-decoration:none;font-size:15px}
+.sugg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.sg{display:flex;flex-direction:column;gap:10px}.sg-h{display:flex;flex-direction:column;gap:2px}
+ul.why{margin:0;padding-left:16px;font-size:13px;color:var(--text-2);display:flex;flex-direction:column;gap:3px}
+.bar-help{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}.bar-help:last-child{border-bottom:none;padding-bottom:0}.bh{font-weight:600}
+@media (max-width:900px){.sugg{grid-template-columns:1fr}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:900px){.kpis,.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row.wide{grid-template-columns:130px 1fr 44px}.bar-row.wide .muted-n{display:none}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+@media (max-width:760px){.nav{order:3;flex-basis:100%}.back{margin-left:auto}}
 @media (max-width:520px){.wrap{padding:24px 16px 64px}.top-in{padding:10px 16px}h1{font-size:26px}.kpi .val{font-size:28px}.live{grid-template-columns:auto 1fr}.live .btnx{grid-column:1/-1}}
 </style>
 </head>
@@ -153,13 +165,14 @@ const S = { view: 'table' === localGet('insights-mode') ? 'table' : 'charts', sc
 function localGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function localSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-const BUILT = ['overview', 'ties'];
+const BUILT = ['overview', 'ties', 'orgs'];
 function navHtml() {
   return VIEWS.map(([id, label]) => BUILT.includes(id)
     ? `<button data-view="${id}"${S.tab === id ? ' aria-current="page"' : ''}>${label}</button>`
     : `<button disabled title="${label}: coming next">${label}</button>`).join('');
 }
-S.tab = BUILT.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'overview';
+S.tab = BUILT.includes(location.hash.slice(1).split('/')[0]) ? location.hash.slice(1).split('/')[0] : 'overview';
+S.orgId = location.hash.startsWith('#orgs/') ? location.hash.slice(6) : null;
 document.getElementById('nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.tab = b.dataset.view; history.replaceState(null, '', '#' + S.tab); show(); scrollTo(0, 0); });
 
 // ---------- metrics
@@ -416,6 +429,148 @@ function renderTies(data) {
   </ul></details>`;
 }
 
+// ---------- organizations (admin only)
+const BARRIER_TEXT = {"unknown_local":"Not knowing who else is doing this work in our area","funding":"Funding that ends or changes from year to year","turnover":"Losing relationships when staff or volunteers leave","capacity":"Not enough staff time or capacity","followthrough":"Connections from meetings and summits don't last","language_culture":"Reaching people in their language and culture, beyond translation","trusted_messengers":"Finding trusted messengers","materials_fit":"Materials arrive too late or don't fit local needs","rural_internet":"Reaching rural or low-internet communities","distrust_fatigue":"Community distrust or fatigue","oes_coordination":"Hard to coordinate with county or city emergency offices","timely_info":"Getting timely, reliable information during an emergency","language_speed":"Updates don't reach people in their language fast enough","no_time_learn":"No time or space to learn from peers","no_examples":"Hard to find examples from communities like ours","statewide_fit":"Statewide approaches don't fit our local context","data_unavailable":"Data isn't available for our area or communities","data_skills":"Lacking the skills or tools to use data","gov_data":"Hard to get data from government agencies"};
+const TOPIC = Object.fromEntries(TOPICS);
+const has = (a, x) => Array.isArray(a) && a.includes(x);
+const overlap = (a, b) => (a || []).filter(x => (b || []).includes(x));
+const isEmergencyOffice = c => /emergency|\bOES\b|\bOEM\b|office of emergency/i.test(c.name + ' ' + (c.type || ''));
+// What each challenge calls for: a test on a possible partner, and the reason to show.
+function barrierRule(key, me) {
+  const myLangs = (me.profile && me.profile.languages || []).filter(l => l !== 'English'), myGroups = me.profile && me.profile.groups_served || [];
+  const R = {
+    unknown_local: [c => c.local && c.sharedTopics.length, c => 'Works on ' + c.sharedTopics.map(t => TOPIC[t].toLowerCase()).join(', ') + ' in your county'],
+    language_culture: [c => overlap(c.langs, myLangs).length || overlap(c.groups, myGroups).length >= 2, c => overlap(c.langs, myLangs).length ? 'Works in ' + overlap(c.langs, myLangs).join(', ') : 'Serves the same communities'],
+    trusted_messengers: [c => overlap(c.groups, myGroups).length >= 2 && c.yrs >= 2, () => 'Long-standing and serves the same communities'],
+    language_speed: [c => overlap(c.langs, myLangs).length && c.named && c.named.emg, c => 'Shares emergency updates in ' + overlap(c.langs, myLangs).join(', ')],
+    materials_fit: [c => has(c.strengths, 'Program design') || has(c.strengths, 'Situational (needs) assessment'), () => 'Strong in program design and needs assessment'],
+    rural_internet: [c => has(c.groups, 'Rural populations') || has(c.groups, 'Limited/low broadband'), c => has(c.strengths, 'Community door-to-door canvassing') ? 'Reaches rural communities door to door' : 'Serves rural or low-internet communities'],
+    distrust_fatigue: [c => has(c.strengths, 'Asset-based (strengths-based) programming') || has(c.strengths, 'Organizing special events'), () => 'Builds trust through community events and strengths-based work'],
+    oes_coordination: [c => c.local && isEmergencyOffice(c), () => 'Emergency office in your county'],
+    timely_info: [c => c.named && c.named.emg >= 2, c => 'Named by ' + c.named.emg + ' organizations as a source of emergency updates'],
+    no_time_learn: [c => overlap(c.groups, myGroups).length >= 2 && c.named && c.named.ideas, () => 'Others learn new ideas from them; serves similar communities'],
+    no_examples: [c => overlap(c.groups, myGroups).length >= 2 && c.named && c.named.ideas, () => 'Example from communities like yours'],
+    statewide_fit: [c => c.local && c.named && c.named.ideas, () => 'A local source of new ideas'],
+    data_unavailable: [c => has(c.strengths, 'Situational (needs) assessment') || (c.named && c.named.data), () => 'Gathers local data and needs assessments'],
+    data_skills: [c => has(c.strengths, 'Monitoring/Evaluation') || (c.named && c.named.data >= 2), () => 'Others go to them for help with data'],
+    gov_data: [c => c.named && c.named.data >= 2, c => 'Named by ' + c.named.data + ' organizations for working with data'],
+    funding: [c => c.yrs >= 3 && c.local, () => 'Has stayed active in all three survey years'],
+    turnover: [c => c.yrs >= 3 && c.local, () => 'A steady local presence, in every survey year'],
+    capacity: [c => has(c.strengths, 'Volunteer recruitment/management'), () => 'Strong in volunteer recruitment and management'],
+    followthrough: [c => c.two_step && c.local, () => 'Already works with your partners, so the introduction is warm']
+  };
+  return R[key];
+}
+function prepare(P) {
+  const me = P.org, myTopics = [...new Set(P.ties.map(t => t.tp))], myCty = me.counties || [];
+  const pool = P.pool.map(c => ({ ...c, local: (c.cty || []).some(x => myCty.includes(x)), sharedTopics: myTopics.filter(t => c.named && c.named[t]), sharedGroups: overlap(c.groups, me.profile && me.profile.groups_served) }));
+  // smart partners: in their county, not yet connected
+  const local = pool.filter(c => c.local && !c.connected).map(c => {
+    const why = [];
+    if (c.two_step) why.push('Works with your partners');
+    if (c.sharedTopics.length) why.push('Same topics: ' + c.sharedTopics.map(t => TOPIC[t].toLowerCase()).join(', '));
+    if (c.sharedGroups.length) why.push('Serves ' + c.sharedGroups.slice(0, 2).map(g => g.replace(/ \(.*\)/, '').toLowerCase()).join(' and '));
+    if (c.d >= 8) why.push('A hub: ' + c.d + ' connections');
+    if (c.yrs >= 3) why.push('In the network all 3 years');
+    const score = 3 * c.two_step + 1.6 * c.sharedTopics.length + 0.8 * Math.min(3, c.sharedGroups.length) + Math.log2(1 + c.d) + 0.5 * c.yrs + (c.responded ? 0.5 : 0);
+    return { ...c, why, score };
+  }).filter(c => c.why.length).sort((a, b) => b.score - a.score);
+  // strengths in the county that they don't list themselves
+  const mine = me.profile && me.profile.strengths || [], gaps = {};
+  pool.filter(c => c.local && !c.connected).forEach(c => (c.strengths || []).filter(x => !mine.includes(x)).forEach(x => (gaps[x] = gaps[x] || []).push(c)));
+  // help with the challenges they reported
+  const barriers = [];
+  (P.barriers || []).forEach(b => (b.choices || []).forEach(k => {
+    const rule = barrierRule(k, me); if (!rule) return;
+    const hits = pool.filter(c => !c.connected && rule[0](c)).sort((a, b) => (b.local - a.local) || (b.d - a.d)).slice(0, 3);
+    const have = pool.filter(c => c.connected && rule[0](c)).sort((a, b) => (b.local - a.local) || (b.d - a.d)).slice(0, 3);
+    barriers.push({ k, tp: b.tp, text: BARRIER_TEXT[k] || k, hits: hits.map(c => ({ ...c, reason: rule[1](c) })), have });
+  }));
+  // relationships: who they name, who names them, mutual
+  const byOrg = new Map();
+  P.ties.forEach(t => { const o = byOrg.get(t.id) || { id: t.id, name: t.name, d: t.d, cty: t.cty, out: new Set(), inn: new Set(), years: new Set(), topics: new Set() }; (t.dir === 'out' ? o.out : o.inn).add(t.y); o.years.add(t.y); o.topics.add(t.tp); byOrg.set(t.id, o); });
+  const partners = [...byOrg.values()].map(o => ({ ...o, kind: o.out.size && o.inn.size ? 'mutual' : o.out.size ? 'out' : 'in', last: Math.max(...o.years) })).sort((a, b) => b.last - a.last || b.d - a.d);
+  return { me, local, gaps, barriers, partners, myTopics };
+}
+function egoSvg(partners, P) {
+  const w = 520, h = 400, cx = w / 2, cy = h / 2, R = 150, list = partners.slice(0, 40), maxD = Math.max(1, ...list.map(p => p.d));
+  const colorOf = k => k === 'mutual' ? 'var(--y3)' : k === 'out' ? 'var(--y2)' : 'var(--y1)';
+  let g = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--grid)" stroke-dasharray="2 4"/>`;
+  const pts = list.map((p, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / list.length; return [cx + R * Math.cos(a), cy + R * Math.sin(a)]; });
+  list.forEach((p, i) => { const [x, y] = pts[i]; g += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${colorOf(p.kind)}" stroke-width="${p.kind === 'mutual' ? 2.5 : 1.5}" ${p.kind === 'in' ? 'stroke-dasharray="4 3"' : ''} opacity="${p.last >= Math.max(...partners.map(q => q.last)) ? 1 : .45}"/>`; });
+  list.forEach((p, i) => { const [x, y] = pts[i], r = 5 + 9 * Math.sqrt(p.d / maxD);
+    g += `<circle cx="${x}" cy="${y}" r="${r}" fill="${colorOf(p.kind)}" stroke="var(--surface)" stroke-width="2" data-tip="${esc(p.name)}|${p.kind === 'mutual' ? 'Name each other' : p.kind === 'out' ? 'You name them' : 'They name you'} · ${p.d} connections · ${[...p.years].sort().map(y => P.cycles[y]).join(', ')}"/>`; });
+  g += `<circle cx="${cx}" cy="${cy}" r="22" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${list.length} organizations connected to this organization">${g}</svg>`;
+}
+let orgTimer = null;
+function renderOrgs() {
+  if (S.orgId && !S.orgProfile && !S.orgLoading && !S.orgTried) { S.orgTried = true; openOrg(S.orgId); return; }
+  const P = S.orgProfile;
+  app.innerHTML = `
+  <div class="hero"><div><p class="eyebrow">Organizations · admin only</p><h1>${P ? esc(P.org.name) : 'Look up an organization'}</h1>
+    <p class="sub">${P ? esc([P.org.type, (P.org.counties || []).join(', ')].filter(Boolean).join(' · ')) : 'Its position in the network, statewide and in its county, who it could connect with nearby, and who could help with the challenges it reported.'}</p></div>
+    <div class="osearch"><label class="vh" for="oq">Search organizations</label><input id="oq" class="txt" placeholder="Search organizations" autocomplete="off" value="${esc(S.oq || '')}"><div id="ores" class="ores"></div></div></div>
+  <div id="oprof">${P ? orgProfileHtml(P) : S.orgLoading ? '<div class="skel" style="height:320px"></div>' : `<div class="card empty"><p>Search for an organization by name. Profiles cover every organization in the 2023–2025 surveys, and 2026 as responses arrive.</p></div>`}</div>`;
+  const q = document.getElementById('oq'), res = document.getElementById('ores');
+  q.oninput = () => { S.oq = q.value; clearTimeout(orgTimer); if (q.value.trim().length < 2) { res.innerHTML = ''; return; }
+    orgTimer = setTimeout(async () => { const { data } = await sb.rpc('search_orgs', { q: q.value.trim(), max_results: 8 }); res.innerHTML = (data || []).map(o => `<button data-org="${o.id}">${esc(o.name)}</button>`).join('') || '<p class="small-m">No match</p>'; }, 250); };
+  res.onclick = e => { const b = e.target.closest('[data-org]'); if (b) openOrg(b.dataset.org); };
+  app.querySelectorAll('[data-org]').forEach(b => { if (!res.contains(b)) b.onclick = () => openOrg(b.dataset.org); });
+}
+async function openOrg(id) {
+  S.orgId = id; S.orgLoading = true; S.orgProfile = null; S.oq = ''; history.replaceState(null, '', '#orgs/' + id); renderOrgs();
+  const { data, error } = await sb.rpc('admin_org_profile', { p_org: id });
+  S.orgLoading = false;
+  if (error) { document.getElementById('oprof').innerHTML = `<div class="card empty"><p>Couldn't load this organization: ${esc(error.message)}</p></div>`; return; }
+  S.orgProfile = data; renderOrgs(); scrollTo(0, 0);
+}
+function orgProfileHtml(P) {
+  const X = prepare(P), pos = P.position, cyc = P.cycles, me = X.me;
+  const yrs = Object.keys(cyc).map(Number).filter(c => c < 4 || (me.responded || []).includes(c));
+  const responded = (me.responded || []).map(c => cyc[c]), named = (me.named_years || []).map(c => cyc[c]);
+  const topShare = pos.total ? pos.rank / pos.total : 1;
+  const outN = X.partners.filter(p => p.kind === 'out').length, inN = X.partners.filter(p => p.kind === 'in').length, mut = X.partners.filter(p => p.kind === 'mutual').length;
+  const countyCards = (pos.counties || []).map(c => `<div class="card kpi"><span class="lab">In ${esc(c.county)} County</span><span class="val">#${fmt(c.rank)}</span><span class="yr">of ${fmt(c.total)} organizations, by connections</span></div>`).join('');
+  const grid = TOPICS.map(([t, lab]) => `<tr><td>${lab}</td>${[1, 2, 3].map(y => { const n = new Set(P.ties.filter(x => x.tp === t && x.y === y).map(x => x.id)).size; return `<td class="${n ? '' : 'zero'}">${n || '·'}</td>`; }).join('')}</tr>`).join('');
+  const notBack = X.partners.filter(p => p.kind === 'out' && p.d >= 3).slice(0, 6), sendsBack = X.partners.filter(p => p.kind === 'in').slice(0, 6);
+  const gapList = Object.entries(X.gaps).sort((a, b) => b[1].length - a[1].length).slice(0, 4);
+  return `
+  <div class="chips-row">${responded.length ? `<span class="tag ok">Took the survey: ${responded.join(', ')}</span>` : '<span class="tag">Has not taken the survey</span>'}${named.length ? `<span class="tag">Named by others: ${named.join(', ')}</span>` : ''}</div>
+
+  <section class="section" style="margin-top:16px"><div class="kpis">
+    <div class="card kpi"><span class="lab">Statewide</span><span class="val">#${fmt(pos.rank)}</span><span class="yr">of ${fmt(pos.total)} organizations · ${topShare <= .01 ? 'top 1%' : topShare <= .1 ? 'top ' + Math.ceil(topShare * 100) + '%' : 'by connections'}</span></div>
+    ${countyCards || '<div class="card kpi"><span class="lab">County</span><span class="val">–</span><span class="yr">No county on file</span></div>'}
+    <div class="card kpi"><span class="lab">Connections</span><span class="val">${fmt(pos.d)}</span><span class="yr">${fmt(mut)} mutual · ${fmt(outN)} they name · ${fmt(inN)} name them</span></div>
+    <div class="card kpi"><span class="lab">Reach</span><span class="val">${fmt(pos.partner_counties)}</span><span class="yr">counties their partners work in · in the network ${pos.yrs} of 3 years</span></div>
+  </div></section>
+
+  <section class="section"><div class="sec-head"><div><h2>Their network</h2><p>Every organization they name or that names them, 2023–2025. Larger dots are better-connected organizations; faded lines are from earlier years only.</p></div>
+    <div class="legend"><span><i style="background:var(--y3)"></i>Name each other</span><span><i style="background:var(--y2)"></i>They name</span><span><i style="background:var(--y1)"></i>Names them</span></div></div>
+    <div class="grid2"><div class="card">${X.partners.length ? egoSvg(X.partners, P) : '<p class="empty">No relationships on record.</p>'}</div>
+      <div class="card"><h3 class="h3s">Relationships by topic and year</h3><table class="mini-t"><thead><tr><th>Topic</th>${[1, 2, 3].map(y => `<th>${cyc[y]}</th>`).join('')}</tr></thead><tbody>${grid}</tbody></table>
+        ${notBack.length ? `<h3 class="h3s" style="margin-top:18px">They rely on, but aren't named back by</h3><ul class="plain">${notBack.map(p => `<li><button class="olink" data-org="${p.id}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}
+        ${sendsBack.length ? `<h3 class="h3s" style="margin-top:14px">Name them, but they didn't name back</h3><ul class="plain">${sendsBack.map(p => `<li><button class="olink" data-org="${p.id}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}</div></div></section>
+
+  <section class="section"><div class="sec-head"><div><h2>Smart partnerships nearby</h2><p>Organizations in ${esc((me.counties || []).join(', ') || 'their county')} they aren't connected to yet, ranked by how well they fit: shared topics, shared communities, partners in common, and how connected they are.</p></div></div>
+    ${X.local.length ? `<div class="sugg">${X.local.slice(0, 6).map(c => `<div class="card sg"><div class="sg-h"><button class="olink strong" data-org="${c.id}">${esc(c.name)}</button><span class="muted-n">${esc(c.type || '')}</span></div><ul class="why">${c.why.slice(0, 3).map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>`).join('')}</div>` : `<div class="card empty"><p>No suggestions: no unconnected organizations on record share their county.</p></div>`}
+  </section>
+
+  <section class="section"><div class="sec-head"><div><h2>Help with the challenges they reported</h2><p>From their 2026 answers to "What makes it hard to work with other organizations…". Nearby organizations first.</p></div></div>
+    ${X.barriers.length ? `<div class="cont card">${X.barriers.map(b => `<div class="bar-help"><p class="bh"><span class="tag">${esc(TOPIC[b.tp] || '')}</span> ${esc(b.text)}</p>${b.hits.length ? `<ul class="plain">${b.hits.map(c => `<li><button class="olink" data-org="${c.id}">${esc(c.name)}</button> <span class="muted-n">${esc(c.reason)}${c.local ? '' : ' · outside their county'}</span></li>`).join('')}</ul>` : ''}
+      ${b.have.length ? `<p class="muted-n">Already connected to: ${b.have.map(c => `<button class="olink" data-org="${c.id}">${esc(c.name)}</button>`).join(', ')}${b.hits.length ? '' : '. Strengthening that relationship may be the best next step.'}</p>` : ''}
+      ${!b.hits.length && !b.have.length ? '<p class="muted-n">No match on record yet.</p>' : ''}</div>`).join('')}</div>`
+    : `<div class="card empty"><p>They haven't answered the 2026 challenge questions yet. Meanwhile, here are strengths nearby organizations offer that they don't list:</p>
+      ${gapList.length ? `<ul class="plain" style="margin-top:10px">${gapList.map(([k, cs]) => `<li><b>${esc(k)}</b>: ${cs.sort((a, b) => b.d - a.d).slice(0, 3).map(c => `<button class="olink" data-org="${c.id}">${esc(c.name)}</button>`).join(', ')}</li>`).join('')}</ul>` : '<p class="muted-n" style="margin-top:8px">No profile data nearby yet.</p>'}</div>`}
+  </section>
+
+  <details class="method"><summary>How this profile is worked out</summary><ul>
+    <li>Connections are distinct organizations they named or were named by, in any topic, across 2023–2025 (and 2026 as responses arrive). Rank compares that count with every organization in the network.</li>
+    <li>County comes from the organization's survey answers, or its name where it never answered. County rank compares only organizations in the same county.</li>
+    <li>Suggestions use what organizations reported about themselves (topics, communities served, strengths) and who works with whom. They're starting points for a conversation, not endorsements.</li>
+  </ul></details>`;
+}
+
 async function start() {
   app.innerHTML = `<div class="hero"><div style="width:100%"><div class="skel" style="height:14px;width:140px"></div><div class="skel" style="height:36px;width:60%;margin-top:12px"></div></div></div>
     <div class="kpis">${'<div class="skel" style="height:150px"></div>'.repeat(4)}</div>`;
@@ -427,7 +582,7 @@ async function start() {
 }
 function show() {
   document.getElementById('nav').innerHTML = navHtml(); if (!S.data) return;
-  (S.tab === 'ties' ? renderTies : renderOverview)(S.data);
+  ({ ties: renderTies, orgs: renderOrgs }[S.tab] || renderOverview)(S.data);
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.view = b.dataset.mode; localSet('insights-mode', S.view); show(); });
   app.querySelectorAll('[data-scope]').forEach(b => b.onclick = () => { S.scope = b.dataset.scope; localSet('insights-scope', S.scope); show(); });
   app.querySelectorAll('[data-refresh]').forEach(b => b.onclick = () => start());
