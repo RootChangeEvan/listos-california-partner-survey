@@ -13,7 +13,7 @@ Listos Pando Build
 
 ### Files
 - `index.html`
-- `outreach.html`
+- `outreach.html` (retired for now: Valley Vision works the invitee list in the Google Sheet; set OUTREACH_PAGE in index.html to bring it back)
 <!-- deployer:end -->
 
 Listos Pando Build

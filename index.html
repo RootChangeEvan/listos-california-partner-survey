@@ -1026,7 +1026,7 @@ async function openAdmin(tab) {
 async function loadDash() {
   A.dashLoading = true; A.dashErr = ''; render();
   sb.rpc('admin_test_orgs').then(r => { if (r.data) { A.testOrgs = r.data; render(); } });
-  try { A.dash = await q(sb.rpc('admin_dashboard'), 'Loading the dashboard'); if (!A.oq) sb.rpc('admin_outreach_queue').then(r => { if (r.data) { A.oq = r.data; render(); } }); }
+  try { A.dash = await q(sb.rpc('admin_dashboard'), 'Loading the dashboard'); if (OUTREACH_PAGE && !A.oq) sb.rpc('admin_outreach_queue').then(r => { if (r.data) { A.oq = r.data; render(); } }); }
   catch (e) { A.dashErr = e.message; }
   A.dashLoading = false; render();
 }
@@ -1168,13 +1168,16 @@ function viewAdmin() {
         <button class="atab" role="tab" aria-selected="${A.tab === 'dashboard'}" data-action="admin-tab" data-v="dashboard">Dashboard</button>
         <button class="atab" role="tab" aria-selected="${A.tab === 'people'}" data-action="admin-tab" data-v="people">People and invitations</button>
         <button class="atab" role="tab" aria-selected="${A.tab === 'approvals'}" data-action="admin-tab" data-v="approvals">Approvals${A.dash && A.dash.people.pending_requests ? `<span class="badge">${A.dash.people.pending_requests}</span>` : ''}</button>
-        <button class="atab" role="tab" aria-selected="${A.tab === 'nbo'}" data-action="admin-tab" data-v="nbo">Named by others${A.oq && A.oq.counts && A.oq.counts.ready ? `<span class="badge">${A.oq.counts.ready}</span>` : ''}</button>
+        ${OUTREACH_PAGE ? `<button class="atab" role="tab" aria-selected="${A.tab === 'nbo'}" data-action="admin-tab" data-v="nbo">Named by others${A.oq && A.oq.counts && A.oq.counts.ready ? `<span class="badge">${A.oq.counts.ready}</span>` : ''}</button>` : ''}
         <button class="atab" role="tab" aria-selected="${A.tab === 'settings'}" data-action="admin-tab" data-v="settings">Settings</button>
       </div></div>
     ${testBanner()}
     ${({ dashboard: dashHtml, people: peopleHtml, approvals: reqsHtml, nbo: nboHtml, settings: settingsHtml }[A.tab] || dashHtml)()}</div>`;
 }
 const SURVEY_URL = () => location.origin + location.pathname;
+// The outreach page (outreach.html) is retired for now: Valley Vision works the invitee list in the Google Sheet.
+// Set to true to bring back the Named by others tab and the Outreach team setting.
+const OUTREACH_PAGE = false;
 // shown on every admin tab while the team testing password is on
 const testBanner = extra => !TEST_PASSWORD_SIGNIN ? '' : `<div class="testbanner" role="alert"><span><strong>Testing password sign-in is ON.</strong> Anyone with the shared test password can sign in and see answers. Turn it off before you give partners access.${extra ? ' ' + esc(extra) : ''}</span><button class="btn sm" data-action="test-off">Turn it off now</button></div>`;
 function dashHtml() {
@@ -1414,9 +1417,9 @@ function settingsHtml() {
         <button class="btn" style="align-self:flex-end" data-action="set-dates">Save dates</button></div></section>
     <section class="panel stack"><h3>Deep-dive counties</h3><p class="small muted">Listed first on the dashboard and in the outreach list.</p>
       <div class="chips">${COUNTIES.map(c => `<button class="chip${deep.includes(c) ? ' chip-on' : ''}" aria-pressed="${deep.includes(c)}" data-action="set-county" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div></section>
-    <section class="panel stack"><h3>Outreach team</h3><p class="small muted">People who can work the outreach list at <a href="outreach.html" target="_blank" rel="noopener">outreach.html</a>. They can see organization names, who named them and contacts, but not survey answers, and their invitations need your approval.</p>
+    ${OUTREACH_PAGE ? `    <section class="panel stack"><h3>Outreach team</h3><p class="small muted">People who can work the outreach list at <a href="outreach.html" target="_blank" rel="noopener">outreach.html</a>. They can see organization names, who named them and contacts, but not survey answers, and their invitations need your approval.</p>
       ${(s.outreach_emails || []).map(e => `<div class="row" style="justify-content:space-between;border-top:1px solid #E6EAE8;padding-top:8px"><span>${esc(e)}${(s.outreach_signed_in || []).includes(e) ? '' : ' <span class="small muted">(not signed in yet)</span>'}</span><button class="linkbtn" data-action="set-rm-outreach" data-v="${esc(e)}">Remove</button></div>`).join('') || '<p class="small muted">No one yet.</p>'}
-      <div class="row"><label class="vh" for="newoutreach">Add to the outreach team by email</label><input id="newoutreach" class="txt" style="max-width:320px" type="email" placeholder="name@valleyvision.org" value="${esc(A.newOutreach || '')}" data-input="new-outreach"><button class="btn" data-action="set-add-outreach">Add</button></div></section>
+      <div class="row"><label class="vh" for="newoutreach">Add to the outreach team by email</label><input id="newoutreach" class="txt" style="max-width:320px" type="email" placeholder="name@valleyvision.org" value="${esc(A.newOutreach || '')}" data-input="new-outreach"><button class="btn" data-action="set-add-outreach">Add</button></div></section>` : ''}
     <section class="panel stack"><h3>Admins</h3><p class="small muted">Admins can see every organization's answers and use these screens. Someone added here becomes an admin the first time they sign in with that email.</p>
       ${(s.admin_emails || []).map(e => `<div class="row" style="justify-content:space-between;border-top:1px solid #E6EAE8;padding-top:8px"><span>${esc(e)}${(s.admins || []).some(a => a.email === e) ? '' : ' <span class="small muted">(not signed in yet)</span>'}</span>${e === S.email ? '<span class="small muted">you</span>' : `<button class="linkbtn" data-action="set-rm-admin" data-v="${esc(e)}">Remove</button>`}</div>`).join('')}
       <div class="row"><label class="vh" for="newadmin">Add an admin by email</label><input id="newadmin" class="txt" style="max-width:320px" type="email" placeholder="name@valleyvision.org" value="${esc(A.newAdmin)}" data-input="new-admin"><button class="btn" data-action="set-add-admin">Add admin</button></div></section>
