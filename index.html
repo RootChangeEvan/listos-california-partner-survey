@@ -1170,6 +1170,7 @@ function viewAdmin() {
         <button class="atab" role="tab" aria-selected="${A.tab === 'approvals'}" data-action="admin-tab" data-v="approvals">Approvals${A.dash && A.dash.people.pending_requests ? `<span class="badge">${A.dash.people.pending_requests}</span>` : ''}</button>
         ${OUTREACH_PAGE ? `<button class="atab" role="tab" aria-selected="${A.tab === 'nbo'}" data-action="admin-tab" data-v="nbo">Named by others${A.oq && A.oq.counts && A.oq.counts.ready ? `<span class="badge">${A.oq.counts.ready}</span>` : ''}</button>` : ''}
         <button class="atab" role="tab" aria-selected="${A.tab === 'settings'}" data-action="admin-tab" data-v="settings">Settings</button>
+        <a class="atab" href="insights.html" style="text-decoration:none;display:inline-flex;align-items:center">Insights ↗</a>
       </div></div>
     ${testBanner()}
     ${({ dashboard: dashHtml, people: peopleHtml, approvals: reqsHtml, nbo: nboHtml, settings: settingsHtml }[A.tab] || dashHtml)()}</div>`;
