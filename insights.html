@@ -133,6 +133,9 @@ ul.plain{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;g
 ul.why{margin:0;padding-left:16px;font-size:13px;color:var(--text-2);display:flex;flex-direction:column;gap:3px}
 .bar-help{display:flex;flex-direction:column;gap:8px;padding-bottom:14px;border-bottom:1px solid var(--line)}.bar-help:last-child{border-bottom:none;padding-bottom:0}.bh{font-weight:600}
 @media (max-width:900px){.sugg{grid-template-columns:1fr}}
+.role{display:flex;flex-direction:column;gap:8px}.role-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.role h3{font-size:15px;font-weight:700}
+.role .note{font-size:13px;color:var(--text-2);min-height:38px}.role-s{display:flex;align-items:baseline;gap:6px}.role-s .val{font-size:34px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.role-r{font-size:13px;color:var(--text-2)}.role-r b{color:var(--text)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:900px){.kpis,.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row.wide{grid-template-columns:130px 1fr 44px}.bar-row.wide .muted-n{display:none}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
 @media (max-width:760px){.nav{order:3;flex-basis:100%}.back{margin-left:auto}}
@@ -503,6 +506,49 @@ function egoSvg(partners, P) {
   g += `<circle cx="${cx}" cy="${cy}" r="22" fill="var(--accent)" stroke="var(--surface)" stroke-width="3"/>`;
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="${list.length} organizations connected to this organization">${g}</svg>`;
 }
+// Network roles, worked out once over all survey years combined.
+// Resource hub: how many organizations name them. Influencer: PageRank (named by organizations that are themselves often named).
+// Broker: betweenness (how often they sit on the shortest path between two other organizations).
+function roleScores() {
+  if (S.roles) return S.roles;
+  const out = new Map(), inn = new Map(), und = new Map(), nodes = new Set();
+  const add = (m, a, b) => { if (!m.has(a)) m.set(a, new Set()); m.get(a).add(b); };
+  Object.values(S.data.edges || {}).forEach(str => (str || '').split(',').filter(Boolean).forEach(it => { const [a, r] = it.split('>'); const b = +r.split(':')[0], x = +a;
+    nodes.add(x); nodes.add(b); add(out, x, b); add(inn, b, x); add(und, x, b); add(und, b, x); }));
+  const N = [...nodes], n = N.length, hub = new Map(N.map(v => [v, (inn.get(v) || new Set()).size]));
+  // PageRank
+  let pr = new Map(N.map(v => [v, 1 / n]));
+  for (let it = 0; it < 50; it++) {
+    let dang = 0; N.forEach(v => { if (!(out.get(v) || new Set()).size) dang += pr.get(v); });
+    const nx = new Map(N.map(v => [v, (1 - .85) / n + .85 * dang / n]));
+    N.forEach(v => { const o = out.get(v); if (o && o.size) { const share = .85 * pr.get(v) / o.size; o.forEach(w => nx.set(w, nx.get(w) + share)); } });
+    pr = nx;
+  }
+  // Betweenness (Brandes, undirected)
+  const bc = new Map(N.map(v => [v, 0]));
+  for (const s0 of N) {
+    const stack = [], pred = new Map(), sigma = new Map([[s0, 1]]), dist = new Map([[s0, 0]]), q = [s0]; let qi = 0;
+    while (qi < q.length) { const v = q[qi++]; stack.push(v); for (const w of (und.get(v) || [])) {
+      if (!dist.has(w)) { dist.set(w, dist.get(v) + 1); q.push(w); }
+      if (dist.get(w) === dist.get(v) + 1) { sigma.set(w, (sigma.get(w) || 0) + sigma.get(v)); if (!pred.has(w)) pred.set(w, []); pred.get(w).push(v); } } }
+    const delta = new Map();
+    while (stack.length) { const w = stack.pop(); for (const v of (pred.get(w) || [])) delta.set(v, (delta.get(v) || 0) + sigma.get(v) / sigma.get(w) * (1 + (delta.get(w) || 0))); if (w !== s0) bc.set(w, bc.get(w) + (delta.get(w) || 0)); }
+  }
+  const pack = m => { const max = Math.max(...m.values()) || 1; return { m, max }; };
+  return (S.roles = { n, hub: pack(hub), inf: pack(pr), brk: pack(bc) });
+}
+function roleCard(name, what, R, node, countyNodes, county) {
+  const v = R.m.get(node) || 0;
+  let rank = 1, below = 0; R.m.forEach(x => { if (x > v) rank++; else if (x < v) below++; });
+  const score = v ? Math.round(below / S.roles.n * 100) : 0; // percentile: share of organizations they score above
+  let crank = null, ctot = 0; if (countyNodes) { ctot = countyNodes.length; crank = 1; countyNodes.forEach(k => { if ((R.m.get(k) || 0) > v) crank++; }); }
+  const top = rank / S.roles.n;
+  return `<div class="card role"><div class="role-h"><h3>${name}</h3><span class="tag${top <= .05 ? ' ok' : ''}">${top <= .01 ? 'Top 1%' : top <= .1 ? 'Top ' + Math.ceil(top * 100) + '%' : v ? 'Rank #' + fmt(rank) : 'Not in this role'}</span></div>
+    <p class="note">${what}</p>
+    <div class="role-s"><span class="val">${score}</span><span class="muted-n">${v ? 'higher than ' + score + '% of organizations' : ''}</span></div>
+    <div class="track" title="Score ${score} of 100"><div class="fill" style="width:${Math.max(score, v ? 1 : 0)}%"></div></div>
+    <p class="role-r"><b>#${fmt(rank)}</b> of ${fmt(S.roles.n)} statewide${crank ? ` · <b>#${fmt(crank)}</b> of ${fmt(ctot)} in ${esc(county)}` : ''}</p></div>`;
+}
 let orgTimer = null;
 function renderOrgs() {
   if (S.orgId && !S.orgProfile && !S.orgLoading && !S.orgTried) { S.orgTried = true; openOrg(S.orgId); return; }
@@ -545,6 +591,12 @@ function orgProfileHtml(P) {
     <div class="card kpi"><span class="lab">Reach</span><span class="val">${fmt(pos.partner_counties)}</span><span class="yr">counties their partners work in · in the network ${pos.yrs} of 3 years</span></div>
   </div></section>
 
+  ${P.node ? (() => { const R = roleScores(), cn = Object.entries(P.county_nodes || {})[0];
+    return `<section class="section"><div class="sec-head"><div><h2>Network roles</h2><p>Three ways an organization matters to the network, across 2023–2025. Each score is a percentile: 90 means they score higher than 90% of organizations in the network.</p></div></div>
+    <div class="grid3">${roleCard('Resource hub', 'How many organizations name them as someone they go to.', R.hub, P.node, cn && cn[1], cn && cn[0])}
+      ${roleCard('Influencer', 'Named by organizations that are themselves often named, so their reach goes further.', R.inf, P.node, cn && cn[1], cn && cn[0])}
+      ${roleCard('Broker', 'How often they sit between organizations that would otherwise not be connected.', R.brk, P.node, cn && cn[1], cn && cn[0])}</div></section>`; })() : ''}
+
   <section class="section"><div class="sec-head"><div><h2>Their network</h2><p>Every organization they name or that names them, 2023–2025. Larger dots are better-connected organizations; faded lines are from earlier years only.</p></div>
     <div class="legend"><span><i style="background:var(--y3)"></i>Name each other</span><span><i style="background:var(--y2)"></i>They name</span><span><i style="background:var(--y1)"></i>Names them</span></div></div>
     <div class="grid2"><div class="card">${X.partners.length ? egoSvg(X.partners, P) : '<p class="empty">No relationships on record.</p>'}</div>
@@ -567,6 +619,7 @@ function orgProfileHtml(P) {
   <details class="method"><summary>How this profile is worked out</summary><ul>
     <li>Connections are distinct organizations they named or were named by, in any topic, across 2023–2025 (and 2026 as responses arrive). Rank compares that count with every organization in the network.</li>
     <li>County comes from the organization's survey answers, or its name where it never answered. County rank compares only organizations in the same county.</li>
+    <li>Network roles: resource hub counts the organizations that name them; influencer is PageRank on who names whom; broker is betweenness, the share of shortest paths between other organizations that run through them. All three use every survey year combined. Scores are percentiles across all organizations in the network; ranks are by the underlying value.</li>
     <li>Suggestions use what organizations reported about themselves (topics, communities served, strengths) and who works with whom. They're starting points for a conversation, not endorsements.</li>
   </ul></details>`;
 }
