@@ -461,7 +461,8 @@ function countyMeasures() {
     let oes = null; if (d.oes.length) { const near = new Set(d.oes); d.oes.forEach(o => (adj.get(o) || []).forEach(v => { near.add(v); (adj.get(v) || []).forEach(w => near.add(w)); })); let k = 0; S0.forEach(x => near.has(x) && k++); oes = k / N; }
     return { county, N, inferred: d.inferred.length, responded: d.responded_any, byYear: d.responded, conf: confidence(d.responded_any), deep: DEEP_DIVE.includes(county),
       ties: T.size, local: L.size, shareLocal: T.size ? L.size / T.size : 0, perOrg: N ? 2 * L.size / N : 0, connected: localOnly, hubDep: T.size ? hubT / T.size : 0,
-      before, after, drop: Math.max(0, before - after), oes, oesCount: d.oes.length };
+      before, after, drop: Math.max(0, before - after), oes, oesCount: d.oes.length,
+      burden: S.ces?.[county] ? +S.ces[county].hi_share : null, burdenPop: S.ces?.[county] ? +S.ces[county].hi_pop : null, cesAvg: S.ces?.[county] ? +S.ces[county].ces_avg : null };
   });
   // local network strength: average percentile across counties of four measures (no emergency office in the data counts as lowest)
   const pctile = (k, f = r => r[k]) => { const vals = rows.map(f).sort((a, b) => a - b); rows.forEach(r => { const v = f(r); r['p_' + k] = vals.filter(x => x < v).length / Math.max(1, vals.length - 1); }); };
@@ -471,8 +472,8 @@ function countyMeasures() {
 }
 async function loadGeo() {
   if (S.geo || S.geoLoading) return; S.geoLoading = true;
-  const { data, error } = await sb.rpc('admin_county_geo'); S.geoLoading = false;
-  if (error) { S.geoError = error.message; } else S.geo = data;
+  const [{ data, error }, ces] = await Promise.all([sb.rpc('admin_county_geo'), sb.from('county_ces').select('*')]); S.geoLoading = false;
+  if (error) { S.geoError = error.message; } else { S.geo = data; S.ces = Object.fromEntries((ces.data || []).map(r => [r.county, r])); }
   if (S.tab === 'county') show();
 }
 function countyScatter(rows) {
@@ -493,6 +494,33 @@ function countyScatter(rows) {
   g += `<line x1="${L}" x2="${w - R}" y1="${h - B}" y2="${h - B}" stroke="var(--line-strong)"/>`;
   return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Counties by local network strength and dependence on statewide hubs">${g}</svg>`;
 }
+function burdenScatter(rows) {
+  const w = 760, h = 430, L = 56, R = 24, T = 20, B = 52, pts = rows.filter(r => r.burden != null);
+  const x = v => L + v * (w - L - R), y = v => T + (1 - v / 100) * (h - T - B);
+  let g = ''; const want = [];
+  for (let t = 0; t <= 100; t += 25) g += `<line x1="${L}" x2="${w - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+  for (let t = 0; t <= 1.0001; t += .2) g += `<text x="${x(t)}" y="${h - B + 18}" text-anchor="middle">${Math.round(t * 100)}%</text>`;
+  g += `<text x="${(L + w - R) / 2}" y="${h - 10}" text-anchor="middle">Share of residents in high-burden neighborhoods (CalEnviroScreen top 25%) →</text>`;
+  g += `<text transform="translate(14 ${(T + h - B) / 2}) rotate(-90)" text-anchor="middle">Local network strength →</text>`;
+  g += `<rect x="${x(.25)}" y="${y(50)}" width="${x(1) - x(.25)}" height="${y(0) - y(50)}" fill="var(--warn-soft)" opacity=".55"/><text x="${w - R - 8}" y="${y(0) - 10}" text-anchor="end" class="v">High burden, weaker network</text>`;
+  pts.slice().sort((a, b) => (a.conf === 'good') - (b.conf === 'good')).forEach(r => {
+    const cx = x(r.burden), cy = y(r.strength), rad = 4 + Math.sqrt(r.N) * .7;
+    const fill = r.conf === 'good' ? 'var(--line-series)' : r.conf === 'thin' ? 'var(--y1)' : 'none';
+    g += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" fill-opacity="${r.conf === 'good' ? .85 : .7}" stroke="${r.deep ? 'var(--text)' : r.conf === 'none' ? 'var(--text-3)' : 'var(--surface)'}" stroke-width="${r.deep ? 2.5 : 1.5}" data-tip="${esc(r.county)}|${Math.round(r.burden * 100)}% of residents (${fmt(r.burdenPop)}) in high-burden neighborhoods · strength ${r.strength} · ${CONF_LABEL[r.conf]}"/>`;
+    if (r.deep || (r.conf === 'good' && (r.burden >= .4 || (r.burden >= .25 && r.strength < 50)))) want.push({ cx, cy, rad, name: r.county });
+  });
+  // labels: right of the dot, else above, else below, else dropped (the tooltip still names it)
+  const boxes = want.map(l => ({ x: l.cx - l.rad, y: l.cy - l.rad, w: 2 * l.rad, h: 2 * l.rad }));
+  const hit = b => boxes.some(o => o !== b && b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
+  want.sort((a, b) => a.cx - b.cx).forEach(l => { const tw = l.name.length * 7.4 + 4;
+    const spots = [{ x: l.cx + l.rad + 3, y: l.cy - 8, anchor: 'start', tx: l.cx + l.rad + 4, ty: l.cy + 4 },
+      { x: l.cx - tw / 2, y: l.cy - l.rad - 19, anchor: 'middle', tx: l.cx, ty: l.cy - l.rad - 6 },
+      { x: l.cx - tw / 2, y: l.cy + l.rad + 3, anchor: 'middle', tx: l.cx, ty: l.cy + l.rad + 15 }];
+    for (const sp of spots) { const bx = { x: sp.x, y: sp.y, w: tw, h: 16 };
+      if (!hit(bx)) { boxes.push(bx); g += `<text x="${sp.tx}" y="${sp.ty}" text-anchor="${sp.anchor}" class="lbl">${esc(l.name)}</text>`; break; } } });
+  g += `<line x1="${L}" x2="${w - R}" y1="${h - B}" y2="${h - B}" stroke="var(--line-strong)"/>`;
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Counties by environmental burden and local network strength">${g}</svg>`;
+}
 function renderCounties() {
   if (!S.geo) { loadGeo(); app.innerHTML = `<div class="hero"><div><p class="eyebrow">Counties</p><h1>How strong are local networks?</h1></div></div>${S.geoError ? `<div class="card empty"><p>Couldn't load county data: ${esc(S.geoError)}</p></div>` : '<div class="skel" style="height:420px"></div>'}`; return; }
   const { rows } = countyMeasures();
@@ -503,26 +531,31 @@ function renderCounties() {
   const good = rows.filter(r => r.conf !== 'none');
   const fragile = good.filter(r => r.drop >= .2).sort((a, b) => b.drop - a.drop);
   const noOes = good.filter(r => r.oes == null).map(r => r.county);
-  const cols = [['county', 'County'], ['conf', 'Data'], ['N', 'Organizations'], ['strength', 'Local strength'], ['shareLocal', 'Ties that stay local'], ['perOrg', 'Local ties per org'], ['connected', 'Locally connected'], ['hubDep', 'Ties to statewide'], ['drop', 'Lost without top hubs'], ['oes', 'Near county emergency office']];
+  const hasCes = rows.some(r => r.burden != null);
+  const burdenWeak = good.filter(r => r.burden >= .25 && r.strength < 50).sort((a, b) => b.burden - a.burden);
+  const cols = [['county', 'County'], ['conf', 'Data'], ['N', 'Organizations'], ['strength', 'Local strength'], ['shareLocal', 'Ties that stay local'], ['perOrg', 'Local ties per org'], ['connected', 'Locally connected'], ['hubDep', 'Ties to statewide'], ['drop', 'Lost without top hubs'], ['oes', 'Near county emergency office'], ['burden', 'Residents in high-burden areas']];
   const cell = (r, k) => ({ county: `<b>${esc(r.county)}</b>${r.deep ? ' <span class="tag">Deep dive</span>' : ''}`,
     conf: `<span class="conf conf-${r.conf}">${CONF_LABEL[r.conf]}</span><span class="muted-n"> ${r.responded} responded</span>`,
     N: `${fmt(r.N)}${r.inferred ? `<span class="muted-n"> (${fmt(r.inferred)} inferred)</span>` : ''}`,
     strength: `<div class="mini-bar"><span style="width:${r.strength}%"></span></div><b>${r.strength}</b>`,
     shareLocal: pct(r.shareLocal), perOrg: r.perOrg.toFixed(1), connected: pct(r.connected), hubDep: pct(r.hubDep), drop: r.drop ? Math.round(r.drop * 100) + (Math.round(r.drop * 100) === 1 ? ' pt' : ' pts') : '0',
-    oes: r.oes == null ? '<span class="muted-n">None in data</span>' : pct(r.oes) })[k];
+    oes: r.oes == null ? '<span class="muted-n">None in data</span>' : pct(r.oes), burden: r.burden == null ? '–' : pct(r.burden) })[k];
   app.innerHTML = `
   <div class="hero"><div><p class="eyebrow">Counties</p><h1>How strong are local networks?</h1>
-    <p class="sub">Each county's organizations, how much they work with each other, and how much they lean on a few statewide hubs. All survey years combined. Disaster risk from FEMA's National Risk Index will be added as soon as the data is loaded.</p>${asOf()}</div></div>
+    <p class="sub">Each county's organizations, how much they work with each other, and how much they lean on a few statewide hubs. All survey years combined. Environmental burden from CalEnviroScreen 5.0 is included; disaster risk from FEMA's National Risk Index comes next.</p>${asOf()}</div></div>
   <div class="card summary" style="margin-top:0"><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2l6 3v4c0 3.5-2.6 6.3-6 7-3.4-.7-6-3.5-6-7V5z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
     <div><h2>What stands out</h2><ul>
       <li>Most relationships cross county lines: in a typical county only <b>${pct(med(good.map(r => r.shareLocal)))}</b> of its organizations' ties are with other organizations in the same county.</li>
       <li><b>${fmt(fragile.length)}</b> counties lose 20 points or more of their connectedness if the three biggest statewide hubs drop out${fragile.length ? `, led by ${fragile.slice(0, 3).map(r => esc(r.county) + ' (' + Math.round(r.drop * 100) + ')').join(', ')}` : ''}.</li>
+      ${hasCes ? `<li><b>${fmt(burdenWeak.length)}</b> counties combine high environmental burden (a quarter or more of residents in CalEnviroScreen's most burdened neighborhoods) with a below-median local network${burdenWeak.length ? ': ' + burdenWeak.map(r => esc(r.county) + ' (' + Math.round(r.burden * 100) + '%)').join(', ') : ''}.</li>` : ''}
       <li>${noOes.length ? `<b>${fmt(noOes.length)}</b> counties with enough data have no county emergency office in the network data${noOes.length <= 8 ? ': ' + noOes.map(esc).join(', ') : ''}.` : 'Every county with enough data has its emergency office in the network.'}</li>
       <li>Data: <b>${nConf('good')}</b> counties have good data (10+ organizations responded), <b>${nConf('thin')}</b> thin, <b>${nConf('none')}</b> not enough. Thin and missing data can look like a weak network, so they're marked.</li>
     </ul></div></div>
   ${S.view === 'table' ? '' : `<section class="section"><div class="sec-head"><div><h2>Strength and dependence</h2><p>Each dot is a county, sized by its number of organizations. Up means a stronger local network; right means more of it depends on the three biggest statewide hubs. The shaded corner is weak and hub-dependent. Dark outline: deep-dive county.</p></div>
     <div class="legend"><span><i style="background:var(--line-series)"></i>Good data</span><span><i style="background:var(--y1)"></i>Thin data</span><span><i style="background:none;border:1.5px solid var(--text-3)"></i>Not enough data</span></div></div>
-    <div class="card">${countyScatter(rows)}</div></section>`}
+    <div class="card">${countyScatter(rows)}</div></section>
+  ${hasCes ? `<section class="section"><div class="sec-head"><div><h2>Environmental burden and network strength</h2><p>Right means more of the county's residents live in neighborhoods CalEnviroScreen ranks in the state's most burdened quarter (pollution plus health and economic vulnerability). The shaded corner is where heavy burden meets a weaker local network: places where outreach may matter most.</p></div></div>
+    <div class="card">${burdenScatter(rows)}</div></section>` : ''}`}
   <section class="section"><div class="sec-head"><div><h2>All counties</h2><p>Click a column to sort. Local strength averages four measures (local ties per organization, share of ties that stay local, how locally connected organizations are, and reach to the county emergency office), as percentiles across counties. Near county emergency office: share of the county's organizations within two steps of it.</p></div></div>
     <div class="card" style="overflow-x:auto"><table class="ctable"><thead><tr>${cols.map(([k, lab]) => `<th><button class="sortbtn" data-sort="${k}">${lab}${sortKey === k ? (dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
     <tbody>${sorted.map(r => `<tr class="${r.conf === 'none' ? 'dim' : ''}">${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
@@ -530,6 +563,7 @@ function renderCounties() {
     <li>An organization belongs to a county if it reported that county in a survey, has the county or a city in its name, or (marked "inferred") most of the organizations it works with are in that county. Statewide organizations such as Cal OES and Red Cross are counted as outside hubs, unless a county is in their name.</li>
     <li>Ties that stay local: share of the county organizations' relationships that are with another organization in the same county. Locally connected: share of the county's organizations in its biggest group that can reach each other through local relationships alone.</li>
     <li>Lost without top hubs: how much of the county's connectedness (through local and statewide organizations) disappears if the three most connected statewide organizations are removed.</li>
+    <li>Residents in high-burden areas: share of the county's population living in census tracts that CalEnviroScreen 5.0 (OEHHA, final 2026 release) scores in the top 25% statewide, the state's usual cutoff for disadvantaged communities.</li>
     <li>Data confidence counts the county's organizations that answered at least one survey: 10 or more is good, 5–9 thin, under 5 not enough.</li>
   </ul></details>`;
   app.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { const k = b.dataset.sort; if (S.csort === k) S.cdir = -(S.cdir || -1); else { S.csort = k; S.cdir = k === 'county' ? 1 : -1; } renderCounties(); });
