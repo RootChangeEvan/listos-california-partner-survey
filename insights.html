@@ -140,6 +140,11 @@ ul.why{margin:0;padding-left:16px;font-size:13px;color:var(--text-2);display:fle
 .ctable{font-size:13px}.ctable th{white-space:normal;min-width:64px}.ctable th:first-child{min-width:0}.ctable td{vertical-align:middle;white-space:nowrap;padding-left:8px;padding-right:8px}.ctable tr.dim td{opacity:.6}.sortbtn{font:inherit;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-2);background:none;border:none;cursor:pointer;padding:0;text-align:inherit}
 .mini-bar{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--grid);margin-right:8px;vertical-align:middle;overflow:hidden}.mini-bar span{display:block;height:100%;background:var(--line-series)}
 .lens-pick{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--text-2);white-space:nowrap}.lens-pick select{font:inherit;font-weight:500;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.blist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.blist li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) 64px;gap:12px;align-items:center;font-size:14px}
+.bl-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl-bar{height:8px;border-radius:4px;background:var(--grid);overflow:hidden}.bl-bar span{display:block;height:100%;background:var(--line-series);border-radius:4px}.bl-v{font-variant-numeric:tabular-nums;font-weight:600;font-size:13px;white-space:nowrap;text-align:right}.blist.hz li{grid-template-columns:160px minmax(0,1fr) 84px}
+.card .small-m{padding:0 0 4px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two-col h3{margin:0 0 4px;font-size:16px}@media (max-width:760px){.two-col{grid-template-columns:1fr}}
+ul.plain{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.chart .lbl.sm{font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
 .chart .lbl{font-size:12px;fill:var(--text);font-weight:600}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:900px){.kpis,.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row.wide{grid-template-columns:130px 1fr 44px}.bar-row.wide .muted-n{display:none}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
@@ -181,7 +186,11 @@ function navHtml() {
 }
 S.tab = BUILT.includes(location.hash.slice(1).split('/')[0]) ? location.hash.slice(1).split('/')[0] : 'overview';
 S.orgId = location.hash.startsWith('#orgs/') ? location.hash.slice(6) : null;
-document.getElementById('nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.tab = b.dataset.view; history.replaceState(null, '', '#' + S.tab); show(); scrollTo(0, 0); });
+S.countyName = location.hash.startsWith('#county/') ? decodeURIComponent(location.hash.slice(8)) : null;
+addEventListener('hashchange', () => { const h = location.hash.slice(1), [tab, ...rest] = h.split('/'), arg = decodeURIComponent(rest.join('/'));
+  if (tab === 'county') { S.tab = 'county'; S.countyName = arg || null; show(); scrollTo(0, 0); }
+  else if (tab === 'orgs' && arg) { S.tab = 'orgs'; S.orgId = arg; S.orgProfile = null; S.orgTried = false; show(); scrollTo(0, 0); } });
+document.getElementById('nav').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; S.tab = b.dataset.view; if (S.tab === 'county') S.countyName = null; history.replaceState(null, '', '#' + S.tab); show(); scrollTo(0, 0); });
 
 // ---------- metrics
 // scope 'responded': keep only relationships between two organizations that both answered that year's survey,
@@ -485,7 +494,7 @@ function countyMeasures() {
     rows.forEach(r => { const v = l.val(r); r['lens_' + k] = v == null ? null : 100 * vals.filter(x => x < v).length / Math.max(1, vals.length - 1); });
   });
   rows.forEach(r => { r.lens_ces = r.burden == null ? null : r.burden * 100; r.riskPct = r.lens_risk; });
-  return (S.cm = { rows, top3 });
+  return (S.cm = { rows, top3, adj, SW });
 }
 async function loadGeo() {
   if (S.geo || S.geoLoading) return; S.geoLoading = true;
@@ -505,7 +514,7 @@ function countyScatter(rows) {
   rows.slice().sort((a, b) => (a.conf === 'good') - (b.conf === 'good')).forEach(r => {
     const cx = x(r.drop), cy = y(r.strength), rad = 4 + Math.sqrt(r.N) * .7;
     const fill = r.conf === 'good' ? 'var(--line-series)' : r.conf === 'thin' ? 'var(--y1)' : 'none';
-    g += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" fill-opacity="${r.conf === 'good' ? .85 : .7}" stroke="${r.deep ? 'var(--text)' : r.conf === 'none' ? 'var(--text-3)' : 'var(--surface)'}" stroke-width="${r.deep ? 2.5 : 1.5}" data-tip="${esc(r.county)}|Strength ${r.strength} · loses ${Math.round(r.drop * 100)} points without top hubs · ${CONF_LABEL[r.conf]} (${r.responded} responded)" />`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" fill-opacity="${r.conf === 'good' ? .85 : .7}" stroke="${r.deep ? 'var(--text)' : r.conf === 'none' ? 'var(--text-3)' : 'var(--surface)'}" stroke-width="${r.deep ? 2.5 : 1.5}" data-tip="${esc(r.county)}|Strength ${r.strength} · loses ${Math.round(r.drop * 100)} points without top hubs · ${CONF_LABEL[r.conf]} (${r.responded} responded)" data-county="${esc(r.county)}" style="cursor:pointer" data-county="${esc(r.county)}" style="cursor:pointer"/>`;
     if (r.deep || (r.conf === 'good' && (r.strength >= 92 || r.drop > maxX * .5))) g += `<text x="${cx + rad + 4}" y="${cy + 4}" class="lbl">${esc(r.county)}</text>`;
   });
   g += `<line x1="${L}" x2="${w - R}" y1="${h - B}" y2="${h - B}" stroke="var(--line-strong)"/>`;
@@ -525,7 +534,7 @@ function lensScatter(rows, key) {
     const xv = r['lens_' + key], cx = x(xv), cy = y(r.strength), rad = 4 + Math.sqrt(r.N) * .7;
     const tip = share ? `${Math.round(xv)}% of residents (${fmt(r.burdenPop)}) in high-burden neighborhoods` : `${esc(lens.label)}: ranks ${rows.filter(o => o['lens_' + key] != null && o['lens_' + key] > xv).length + 1} of ${pts.length} in California${key === 'risk' && r.nri ? ' (FEMA: ' + esc(r.nri.risk_rating) + ')' : ''}`;
     const fill = r.conf === 'good' ? 'var(--line-series)' : r.conf === 'thin' ? 'var(--y1)' : 'none';
-    g += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" fill-opacity="${r.conf === 'good' ? .85 : .7}" stroke="${r.deep ? 'var(--text)' : r.conf === 'none' ? 'var(--text-3)' : 'var(--surface)'}" stroke-width="${r.deep ? 2.5 : 1.5}" data-tip="${esc(r.county)}|${tip} · strength ${r.strength} · ${CONF_LABEL[r.conf]}"/>`;
+    g += `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="${fill}" fill-opacity="${r.conf === 'good' ? .85 : .7}" stroke="${r.deep ? 'var(--text)' : r.conf === 'none' ? 'var(--text-3)' : 'var(--surface)'}" stroke-width="${r.deep ? 2.5 : 1.5}" data-tip="${esc(r.county)}|${tip} · strength ${r.strength} · ${CONF_LABEL[r.conf]}" data-county="${esc(r.county)}" style="cursor:pointer" data-county="${esc(r.county)}" style="cursor:pointer"/>`;
     if (r.deep || (r.conf === 'good' && xv >= thr && r.strength < 50) || (share && r.conf === 'good' && xv >= 40)) want.push({ cx, cy, rad, name: r.county, deep: r.deep ? 1 : 0 });
   });
   // labels: right of the dot, else above, else below, else dropped (the tooltip still names it)
@@ -545,6 +554,7 @@ function lensScatter(rows, key) {
 }
 function renderCounties() {
   if (!S.geo) { loadGeo(); app.innerHTML = `<div class="hero"><div><p class="eyebrow">Counties</p><h1>How strong are local networks?</h1></div></div>${S.geoError ? `<div class="card empty"><p>Couldn't load county data: ${esc(S.geoError)}</p></div>` : '<div class="skel" style="height:420px"></div>'}`; return; }
+  if (S.countyName) return renderCountyPage(S.countyName);
   const { rows } = countyMeasures();
   const sortKey = S.csort || 'strength', dir = S.cdir || -1;
   const sorted = rows.slice().sort((a, b) => { const va = a[sortKey], vb = b[sortKey]; return (typeof va === 'string' ? va.localeCompare(vb) : ((va == null ? -1 : va) - (vb == null ? -1 : vb))) * dir; });
@@ -558,7 +568,7 @@ function renderCounties() {
   const riskWeak = good.filter(r => r.riskPct >= 75 && r.strength < 50).sort((a, b) => b.riskPct - a.riskPct);
   const burdenWeak = good.filter(r => r.burden >= .25 && r.strength < 50).sort((a, b) => b.burden - a.burden);
   const cols = [['county', 'County'], ['conf', 'Data'], ['N', 'Organizations'], ['strength', 'Local strength'], ['shareLocal', 'Ties that stay local'], ['perOrg', 'Local ties per org'], ['connected', 'Locally connected'], ['hubDep', 'Ties to statewide'], ['drop', 'Lost without top hubs'], ['oes', 'Near county emergency office'], ['riskPct', 'Disaster risk (CA rank)'], ['burden', 'Residents in high-burden areas']];
-  const cell = (r, k) => ({ county: `<b>${esc(r.county)}</b>${r.deep ? ' <span class="tag">Deep dive</span>' : ''}`,
+  const cell = (r, k) => ({ county: `<a class="olink strong" href="#county/${encodeURIComponent(r.county)}">${esc(r.county)}</a>${r.deep ? ' <span class="tag">Deep dive</span>' : ''}`,
     conf: `<span class="conf conf-${r.conf}">${CONF_LABEL[r.conf]}</span><span class="muted-n"> ${r.responded} responded</span>`,
     N: `${fmt(r.N)}${r.inferred ? `<span class="muted-n"> (${fmt(r.inferred)} inferred)</span>` : ''}`,
     strength: `<div class="mini-bar"><span style="width:${r.strength}%"></span></div><b>${r.strength}</b>`,
@@ -583,7 +593,7 @@ function renderCounties() {
       <label class="lens-pick">Risk lens <select data-lens>${Object.entries(LENSES).filter(([k]) => k === 'ces' ? hasCes : hasNri).map(([k, l]) => `<option value="${k}"${k === lensKey ? ' selected' : ''}>${esc(l.label)}</option>`).join('')}</select></label></div>
     <div class="card">${lensScatter(rows, lensKey)}</div></section>` : ''}`}
   <section class="section"><div class="sec-head"><div><h2>All counties</h2><p>Click a column to sort. Local strength averages four measures (local ties per organization, share of ties that stay local, how locally connected organizations are, and reach to the county emergency office), as percentiles across counties. Near county emergency office: share of the county's organizations within two steps of it.</p></div></div>
-    <div class="card" style="overflow-x:auto"><table class="ctable"><thead><tr>${cols.map(([k, lab]) => `<th><button class="sortbtn" data-sort="${k}">${lab}${sortKey === k ? (dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
+    <div class="card" style="overflow-x:auto"><p class="small-m" style="margin:0 0 8px">Click a county (or a dot on the charts) for its full page.</p><table class="ctable"><thead><tr>${cols.map(([k, lab]) => `<th><button class="sortbtn" data-sort="${k}">${lab}${sortKey === k ? (dir < 0 ? ' ↓' : ' ↑') : ''}</button></th>`).join('')}</tr></thead>
     <tbody>${sorted.map(r => `<tr class="${r.conf === 'none' ? 'dim' : ''}">${cols.map(([k]) => `<td>${cell(r, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
   <details class="method"><summary>How these numbers are counted</summary><ul>
     <li>An organization belongs to a county if it reported that county in a survey, has the county or a city in its name, or (marked "inferred") most of the organizations it works with are in that county. Statewide organizations such as Cal OES and Red Cross are counted as outside hubs, unless a county is in their name.</li>
@@ -593,8 +603,142 @@ function renderCounties() {
     <li>Disaster risk: FEMA's National Risk Index (county data, March 2023 release), which combines expected yearly losses from 18 natural hazards with social vulnerability and community resilience. FEMA scores counties nationally; here each county is ranked against the other 57 California counties. The table's "CA rank" is 1 for the highest risk.</li>
     <li>Data confidence counts the county's organizations that answered at least one survey: 10 or more is good, 5–9 thin, under 5 not enough.</li>
   </ul></details>`;
+  app.querySelectorAll('circle[data-county]').forEach(c => c.onclick = () => { location.hash = 'county/' + encodeURIComponent(c.dataset.county); });
   const lp = app.querySelector('[data-lens]'); if (lp) lp.onchange = () => { S.lens = lp.value; renderCounties(); };
   app.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { const k = b.dataset.sort; if (S.csort === k) S.cdir = -(S.cdir || -1); else { S.csort = k; S.cdir = k === 'county' ? 1 : -1; } renderCounties(); });
+}
+
+// ---------- one county
+const HZ_LABEL = { WFIR: 'Wildfire', ERQK: 'Earthquake', RFLD: 'River flooding', CFLD: 'Coastal flooding', HWAV: 'Extreme heat', DRGT: 'Drought', LNDS: 'Landslide', TSUN: 'Tsunami', WNTW: 'Winter weather', SWND: 'Strong wind', CWAV: 'Cold wave', AVLN: 'Avalanche', VLCN: 'Volcanic activity', LTNG: 'Lightning', HAIL: 'Hail', TRND: 'Tornado' };
+async function loadCounty(name) {
+  S.cp = S.cp || {}; if (S.cp[name] || S.cpLoading === name) return; S.cpLoading = name;
+  const { data, error } = await sb.rpc('admin_county_profile', { p_county: name }); S.cpLoading = null;
+  S.cp[name] = error ? { error: error.message } : data;
+  if (S.tab === 'county' && S.countyName === name) show();
+}
+function blist(items, max, opts = {}) {
+  const top = Math.max(1, ...items.map(i => i.v));
+  return `<ul class="blist${opts.cls ? ' ' + opts.cls : ''}">${items.slice(0, max).map(i => `<li><span class="bl-name">${i.html || esc(i.label)}</span><span class="bl-bar"><span style="width:${Math.max(3, 100 * i.v / (opts.of || top))}%"></span></span><span class="bl-v">${i.vs != null ? i.vs : fmt(i.v)}</span></li>`).join('')}</ul>`;
+}
+// small force layout: the county's organizations, plus outside organizations tied to 2+ of them
+function countyMapSvg(nodes, links) {
+  const N = nodes.length, w = 760, h = N < 30 ? 380 : N < 80 ? 460 : 540, cx = w / 2, cy = h / 2;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  nodes.forEach((n, i) => { const a = 2 * Math.PI * i / N, r = n.outside ? 230 : 60 + 120 * rnd(); n.x = cx + r * Math.cos(a); n.y = cy + r * Math.sin(a); n.vx = 0; n.vy = 0; });
+  const idx = new Map(nodes.map((n, i) => [n.n, i])), L = links.map(([a, b]) => [idx.get(a), idx.get(b)]).filter(([a, b]) => a != null && b != null);
+  const k = Math.sqrt(w * h / Math.max(N, 1)) * .55;
+  for (let it = 0; it < 260; it++) {
+    const t = 1 - it / 260;
+    for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const A = nodes[i], B = nodes[j]; let dx = A.x - B.x, dy = A.y - B.y, d2 = dx * dx + dy * dy + .01; const f = k * k / d2 * .5; A.vx += dx * f / Math.sqrt(d2); A.vy += dy * f / Math.sqrt(d2); B.vx -= dx * f / Math.sqrt(d2); B.vy -= dy * f / Math.sqrt(d2); }
+    L.forEach(([a, b]) => { const A = nodes[a], B = nodes[b], dx = B.x - A.x, dy = B.y - A.y, d = Math.sqrt(dx * dx + dy * dy) + .01, f = d * d / k * .02; A.vx += dx / d * f; A.vy += dy / d * f; B.vx -= dx / d * f; B.vy -= dy / d * f; });
+    nodes.forEach(n => { n.vx += (cx - n.x) * .012; n.vy += (cy - n.y) * .012; const sp = Math.sqrt(n.vx * n.vx + n.vy * n.vy) + .01, lim = 18 * t + 1; n.x += n.vx / sp * Math.min(sp, lim); n.y += n.vy / sp * Math.min(sp, lim); n.vx *= .3; n.vy *= .3;
+      n.x = Math.max(24, Math.min(w - 24, n.x)); n.y = Math.max(20, Math.min(h - 20, n.y)); });
+  }
+  // stretch the finished layout to fill the frame
+  const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sc = Math.min((w - 220) / Math.max(1, x1 - x0), (h - 60) / Math.max(1, y1 - y0), 3);
+  nodes.forEach(n => { n.x = cx + (n.x - (x0 + x1) / 2) * sc; n.y = cy + (n.y - (y0 + y1) / 2) * sc; });
+  let g = L.map(([a, b]) => { const A = nodes[a], B = nodes[b], out = A.outside || B.outside; return `<line x1="${A.x.toFixed(1)}" y1="${A.y.toFixed(1)}" x2="${B.x.toFixed(1)}" y2="${B.y.toFixed(1)}" stroke="${out ? 'var(--line)' : 'var(--line-strong)'}" stroke-width="${out ? 1 : 1.4}" ${out ? 'stroke-dasharray="3 3"' : ''}/>`; }).join('');
+  const byDeg = nodes.slice().sort((a, b) => b.deg - a.deg), lab = new Set(byDeg.filter(n => !n.outside).slice(0, 7).map(n => n.n).concat(byDeg.filter(n => n.outside).slice(0, 3).map(n => n.n)).concat(nodes.filter(n => n.oes).map(n => n.n)));
+  nodes.forEach(n => { const r = n.outside ? 4 + Math.sqrt(n.deg) * 1.6 : 4 + Math.sqrt(n.deg) * 1.8;
+    const fill = n.outside ? 'var(--surface-2)' : n.resp ? 'var(--line-series)' : 'var(--y1)';
+    g += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${n.oes ? 'var(--accent)' : n.outside ? 'var(--text-3)' : 'var(--surface)'}" stroke-width="${n.oes ? 3 : 1.5}" data-tip="${esc(n.name)}|${n.outside ? esc(n.where) + ' · tied to ' + n.deg + ' organizations here' : n.deg + ' local ties · ' + (n.resp ? 'took the survey' : 'not yet surveyed') + (n.oes ? ' · county emergency office' : '')}"${n.id ? ` data-orgid="${n.id}" style="cursor:pointer"` : ''}/>`; });
+  const boxes = [];
+  nodes.filter(n => lab.has(n.n)).forEach(n => { const nm = n.name.length > 30 ? n.name.slice(0, 29) + '…' : n.name, tw = nm.length * 6.6, r = 4 + Math.sqrt(n.deg) * 1.8;
+    for (const [tx, anchor] of [[n.x + r + 4, 'start'], [n.x - r - 4, 'end']]) { const bx = { x: anchor === 'start' ? tx : tx - tw, y: n.y - 7, w: tw, h: 14 };
+      if (bx.x < 2 || bx.x + bx.w > w - 2 || boxes.some(o => bx.x < o.x + o.w && o.x < bx.x + bx.w && bx.y < o.y + o.h && o.y < bx.y + bx.h)) continue;
+      boxes.push(bx); g += `<text x="${tx.toFixed(1)}" y="${(n.y + 4).toFixed(1)}" text-anchor="${anchor}" class="lbl sm">${esc(nm)}</text>`; break; } });
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="Map of relationships among the county's organizations">${g}</svg>`;
+}
+function renderCountyPage(name) {
+  const back = `<a class="olink" href="#county">← All counties</a>`;
+  if (!S.geo) { loadGeo(); app.innerHTML = `<div class="hero"><div>${back}<h1>${esc(name)} County</h1></div></div><div class="skel" style="height:420px"></div>`; return; }
+  const { rows, adj, SW } = countyMeasures(), r = rows.find(x => x.county === name);
+  if (!r) { app.innerHTML = `<div class="hero"><div>${back}<h1>${esc(name)}</h1></div></div><div class="card empty"><p>No county by that name in the network data.</p></div>`; return; }
+  const P = S.cp?.[name]; if (!P) loadCounty(name);
+  const rankOf = k => rows.filter(o => o[k] != null && o[k] > r[k]).length + 1, good = rows.filter(o => o.conf !== 'none');
+  const med = k => { const a = good.map(o => o[k]).sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
+  const nri = r.nri, ces = S.ces?.[name];
+  // hazards ranked within California
+  const hzRows = nri ? Object.keys(HZ_LABEL).map(c => { const v = nri.hazards?.[c]; if (v == null) return null;
+      const all = rows.map(o => o.nri?.hazards?.[c]).filter(x => x != null); return { code: c, label: HZ_LABEL[c], rank: all.filter(x => x > v).length + 1, of: all.length, score: +v }; })
+    .filter(Boolean).filter(x => x.score > 0).sort((a, b) => a.rank / a.of - b.rank / b.of) : [];
+  const topHz = hzRows.filter(x => x.rank <= Math.ceil(x.of / 4)).slice(0, 3);
+  // network detail (needs names)
+  let net = null;
+  if (P && !P.error) {
+    const local = new Map(P.orgs.map(o => [o.n, o])), outside = new Map(P.outside.map(o => [o.n, o]));
+    const ldeg = o => [...(adj.get(o.n) || [])].filter(v => local.has(v)).length;
+    const orgs = P.orgs.map(o => ({ ...o, ldeg: ldeg(o), tot: (adj.get(o.n) || new Set()).size, oes: o.type === 'Emergency management office' }));
+    const reach = new Map(); P.orgs.forEach(o => (adj.get(o.n) || []).forEach(v => { if (outside.has(v)) reach.set(v, (reach.get(v) || 0) + 1); }));
+    const outs = [...reach.entries()].map(([n, k]) => ({ ...outside.get(n), k })).sort((a, b) => b.k - a.k);
+    const where = o => o.scope === 'statewide' ? 'Statewide' : o.scope === 'local' ? (o.cty || []).slice(0, 2).join(', ') + ' County' : 'Location unknown';
+    const isolated = orgs.filter(o => o.ldeg === 0), unsurveyed = orgs.filter(o => !o.resp.length && o.src !== 'inferred');
+    const oesOrgs = orgs.filter(o => o.oes);
+    const near = new Set(); oesOrgs.forEach(o => { near.add(o.n); (adj.get(o.n) || []).forEach(v => { near.add(v); (adj.get(v) || []).forEach(w => near.add(w)); }); });
+    const direct = new Set(); oesOrgs.forEach(o => (adj.get(o.n) || []).forEach(v => local.has(v) && direct.add(v)));
+    const mapOut = outs.filter(o => o.k >= 2).slice(0, 18);
+    const nodes = orgs.map(o => ({ n: o.n, id: o.id, name: o.name, deg: o.ldeg, resp: o.resp.length > 0, oes: o.oes }))
+      .concat(mapOut.map(o => ({ n: o.n, id: o.id, name: o.name, deg: o.k, outside: true, where: where(o), oes: false })));
+    const keep = new Set(nodes.map(n => n.n)), links = []; const seen = new Set();
+    nodes.forEach(n => (adj.get(n.n) || []).forEach(v => { if (!keep.has(v)) return; const k2 = Math.min(n.n, v) + '-' + Math.max(n.n, v); if (seen.has(k2)) return; seen.add(k2);
+      if (local.has(n.n) || local.has(v)) links.push([n.n, v]); }));
+    net = { orgs, outs, where, isolated, unsurveyed, oesOrgs, direct, near, nodes, links };
+  }
+  const orgLink = o => `<a class="olink" href="#orgs/${o.id}">${esc(o.name)}</a>`;
+  const stands = [];
+  stands.push(`Local network strength is <b>${r.strength}</b>, ${r.strength >= 50 ? 'above' : 'below'} the middle of California counties (#${rankOf('strength')} of 58). ${pct(r.shareLocal)} of its organizations' ties stay inside the county (typical county: ${pct(med('shareLocal'))}).`);
+  if (r.drop >= .1) stands.push(`It leans on statewide hubs: if the three biggest drop out, it loses <b>${Math.round(r.drop * 100)} points</b> of connectedness.`);
+  if (net) stands.push(net.oesOrgs.length ? `${net.oesOrgs.map(o => esc(o.name)).join(', ')} ${net.oesOrgs.length > 1 ? 'are' : 'is'} in the network, with <b>${fmt(net.direct.size)}</b> direct local partner${net.direct.size === 1 ? '' : 's'}; ${pct(r.oes)} of the county's organizations are within two steps.` : `<b>No county emergency office</b> appears in the network data for ${esc(name)}. Inviting it, or connecting it to local organizations, is an obvious first step.`);
+  if (topHz.length) stands.push(`Highest hazards compared with other California counties: ${topHz.map(x => `<b>${x.label.toLowerCase()}</b> (#${x.rank})`).join(', ')}.`);
+  if (ces && +ces.hi_share > 0) stands.push(`<b>${pct(+ces.hi_share)}</b> of residents (${fmt(+ces.hi_pop)}) live in neighborhoods CalEnviroScreen ranks among the state's most burdened quarter.`);
+  if (net && net.isolated.length) stands.push(`<b>${fmt(net.isolated.length)}</b> of ${fmt(net.orgs.length)} organizations have no tie to another organization in the county.`);
+  if (r.conf !== 'good') stands.push(`<b>${CONF_LABEL[r.conf]}:</b> only ${r.responded} of the county's organizations have taken the survey, so read these numbers with care.`);
+  const kpi = (lab, val, yr) => `<div class="card kpi"><span class="lab">${lab}</span><span class="val">${val}</span><span class="yr">${yr}</span></div>`;
+  const groupItems = P && !P.error ? Object.entries(P.groups || {}).map(([label, v]) => ({ label, v })).sort((a, b) => b.v - a.v) : [];
+  const langItems = P && !P.error ? Object.entries(P.languages || {}).filter(([l]) => l !== 'English' && l !== 'Other').map(([label, v]) => ({ label, v })).sort((a, b) => b.v - a.v) : [];
+  app.innerHTML = `
+  <div class="hero"><div>${back}<p class="eyebrow" style="margin-top:14px">County · admin only</p><h1>${esc(name)} County</h1>
+    <p class="sub">${fmt(r.N)} organizations in the network${r.inferred ? ` (${fmt(r.inferred)} placed here from their partners)` : ''} · ${fmt(r.responded)} have taken the survey · <span class="conf conf-${r.conf}">${CONF_LABEL[r.conf]}</span>${r.deep ? ' <span class="tag">Deep dive</span>' : ''}</p>${asOf()}</div></div>
+  <section class="section" style="margin-top:0"><div class="kpis k3">
+    ${kpi('Local strength', r.strength, `#${rankOf('strength')} of 58 counties`)}
+    ${kpi('Ties that stay local', pct(r.shareLocal), `typical county ${pct(med('shareLocal'))}`)}
+    ${kpi('Lost without top hubs', r.drop ? Math.round(r.drop * 100) + ' pts' : '0', 'if the 3 biggest statewide hubs drop out')}
+    ${kpi('Near emergency office', r.oes == null ? 'None' : pct(r.oes), r.oes == null ? 'no county office in the data' : 'of organizations within 2 steps')}
+    ${nri ? kpi('Disaster risk', '#' + rankOf('riskPct'), `of 58 in California · FEMA: ${esc(nri.risk_rating)}`) : ''}
+    ${ces ? kpi('High-burden areas', pct(+ces.hi_share), 'of residents (CalEnviroScreen)') : ''}
+  </div></section>
+  <div class="card summary"><span class="ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M9 2l6 3v4c0 3.5-2.6 6.3-6 7-3.4-.7-6-3.5-6-7V5z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg></span>
+    <div><h2>What stands out</h2><ul>${stands.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+  ${!P ? '<div class="skel" style="height:420px;margin-top:24px"></div>' : P.error ? `<div class="card empty"><p>Couldn't load the county's organizations: ${esc(P.error)}</p></div>` : `
+  <section class="section"><div class="sec-head"><div><h2>The local network</h2><p>Each dot is an organization in ${esc(name)} County, sized by its local ties; lines are relationships named in any survey year. Gray dots on dashed lines are outside organizations tied to two or more of them. Click a dot to open that organization.</p></div>
+    <div class="legend"><span><i style="background:var(--line-series)"></i>Took the survey</span><span><i style="background:var(--y1)"></i>Not yet surveyed</span><span><i style="background:var(--surface-2);border:1.5px solid var(--text-3)"></i>Outside organization</span><span><i style="background:none;border:2.5px solid var(--accent)"></i>County emergency office</span></div></div>
+    <div class="card">${net.nodes.length ? countyMapSvg(net.nodes, net.links) : '<p class="small-m">No relationships recorded yet.</p>'}</div></section>
+  <section class="section"><div class="two-col">
+    <div class="card"><h3>Local connectors</h3><p class="small-m">Organizations with the most ties to others in the county.</p>
+      ${blist(net.orgs.filter(o => o.ldeg > 0).sort((a, b) => b.ldeg - a.ldeg).map(o => ({ html: orgLink(o) + (o.oes ? ' <span class="tag">Emergency office</span>' : ''), v: o.ldeg })), 8) || ''}
+      ${net.orgs.some(o => o.ldeg > 0) ? '' : '<p class="small-m">No local ties recorded.</p>'}</div>
+    <div class="card"><h3>Outside organizations they rely on</h3><p class="small-m">Ranked by how many of the county's organizations work with them.</p>
+      ${blist(net.outs.map(o => ({ html: `${orgLink(o)}<span class="muted-n"> · ${esc(net.where(o))}</span>`, v: o.k })), 8)}</div>
+  </div></section>
+  ${hzRows.length ? `<section class="section"><div class="sec-head"><div><h2>Disaster risk profile</h2><p>Each hazard's rank among California counties, from FEMA's National Risk Index. A longer bar means higher risk than more of the state. ${nri ? `FEMA rates the county's social vulnerability <b>${esc(nri.sovi_rating.toLowerCase())}</b> and its community resilience <b>${esc(nri.resl_rating.toLowerCase())}</b>.` : ''}</p></div></div>
+    <div class="card">${blist(hzRows.map(x => ({ label: x.label, v: 100 * (x.of - x.rank + 1) / x.of, vs: `#${x.rank} of ${x.of}` })), 8, { of: 100, cls: 'hz' })}</div></section>` : ''}
+  ${groupItems.length ? `<section class="section"><div class="two-col">
+    <div class="card"><h3>Who these organizations serve</h3><p class="small-m">From the ${fmt(P.profiles)} organizations here that described their work in a survey.</p>${blist(groupItems, 8, { of: P.profiles })}</div>
+    <div class="card"><h3>Languages besides English</h3><p class="small-m">Organizations that work in each language.</p>${langItems.length ? blist(langItems, 8, { of: P.profiles }) : '<p class="small-m">None reported.</p>'}</div>
+  </div></section>` : ''}
+  <section class="section"><div class="two-col">
+    <div class="card"><h3>Not yet connected locally</h3><p class="small-m">In the network, but with no tie to another ${esc(name)} County organization. Good candidates for introductions.</p>
+      ${net.isolated.length ? `<ul class="plain">${net.isolated.slice(0, 12).map(o => `<li>${orgLink(o)}${o.tot ? `<span class="muted-n"> · ${o.tot} tie${o.tot === 1 ? '' : 's'} outside</span>` : ''}</li>`).join('')}</ul>${net.isolated.length > 12 ? `<p class="small-m">and ${fmt(net.isolated.length - 12)} more</p>` : ''}` : '<p class="small-m">Every organization has at least one local tie.</p>'}</div>
+    <div class="card"><h3>Not yet heard from</h3><p class="small-m">Named by others, but never took the survey. Worth inviting in 2026.</p>
+      ${net.unsurveyed.length ? `<ul class="plain">${net.unsurveyed.sort((a, b) => b.tot - a.tot).slice(0, 12).map(o => `<li>${orgLink(o)}<span class="muted-n"> · named in ${o.tot} relationship${o.tot === 1 ? '' : 's'}</span></li>`).join('')}</ul>${net.unsurveyed.length > 12 ? `<p class="small-m">and ${fmt(net.unsurveyed.length - 12)} more</p>` : ''}` : '<p class="small-m">Everyone here has taken the survey at least once.</p>'}</div>
+  </div></section>`}
+  <details class="method"><summary>About this page</summary><ul>
+    <li>Admin only. Organization names and details here are not for sharing outside the Listos team; results shared with partners should show counts, not named organizations, unless they agree.</li>
+    <li>Organizations are placed in a county from what they reported, the county or a city in their name, or (marked "placed here from their partners") where most of their partners are. Statewide organizations are counted as outside.</li>
+    <li>Relationships combine all survey years (2023–2025, plus 2026 as responses arrive). Disaster risk: FEMA National Risk Index (March 2023 county data). Environmental burden: CalEnviroScreen 5.0.</li>
+  </ul></details>`;
+  app.querySelectorAll('circle[data-orgid]').forEach(c => c.onclick = () => { location.hash = 'orgs/' + c.dataset.orgid; });
 }
 
 // ---------- organizations (admin only)
