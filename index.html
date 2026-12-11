@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Listos California Partner Survey</title>
+<title>Listos California Community Network Survey</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -54,6 +54,9 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .logitem{display:flex;flex-direction:column;gap:2px;font-size:14px;border-top:1px solid #E6EAE8;padding-top:8px;overflow-wrap:anywhere}
 .logtime{color:#56636A;font-size:13px}
 .person{overflow-wrap:anywhere}
+.logos{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:8px}.logos img{height:52px;width:auto;max-width:220px;object-fit:contain}
+.spot-t{font-size:26px;line-height:1.2;margin:4px 0 8px}.spot-q{font-size:17px;line-height:1.5;margin:0;color:#24302E}.spot-q strong{background:linear-gradient(transparent 60%,#CFE8E4 60%);font-weight:700}
+.aboutyou{background:#F4F7F6;border:1px solid #E2E8E6;border-radius:10px;padding:16px}
 .consent{background:#F4F5F3;border-radius:8px;padding:12px 14px;font-size:14px}
 .content{width:100%;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px;background:#fff;border:1px solid #D9DEDC;border-radius:12px;padding:28px}
 .progress{display:flex;flex-direction:column;gap:8px}
@@ -76,7 +79,7 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .opt-on{border-color:#0B6763;background:#E3F0EE;color:#084C49;font-weight:600}
 .dot{width:18px;height:18px;border-radius:50%;border:2px solid #56636A;flex:none}.dot-on{border:6px solid #0B6763}
 .spotlight{background:#E3F0EE;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:8px}
-.spot-q{font-size:24px;line-height:1.35;font-weight:600;color:#12302E}
+
 .sechead{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .card{display:flex;flex-direction:column;gap:12px;border:1px solid #C3CBC8;border-radius:10px;padding:14px 16px;background:#fff}
 .card-sug{border-color:#D9A35E;background:#FFFBF4}.card-dim{opacity:.62}
@@ -172,7 +175,7 @@ h2[tabindex="-1"]:focus,h1[tabindex="-1"]:focus{outline:none}
 .card-flash{box-shadow:0 0 0 3px #D9A35E}.card-dim{opacity:1;background:#F6F7F6}.card-dim .card-name{color:#3D4A4F}
 @media (max-width:600px){
  .page{padding:16px 12px 48px}.content{padding:18px 16px;gap:18px}.panel{padding:20px 16px}.center{padding:24px 12px 48px}
- .spotlight{padding:16px}.spot-q{font-size:20px}.card{padding:12px}h1{font-size:24px}
+ .spotlight{padding:16px}.spot-t{font-size:22px}.spot-q{font-size:16px}.card{padding:12px}h1{font-size:24px}
  .survey-head h1{font-size:20px}.survey-head .eyebrow{display:none}
 }
 </style>
@@ -191,13 +194,17 @@ const CYCLE_LABEL = '2026', PRIOR_LABEL = '2025';
 // Testing only: lets the team sign in with a password instead of an email. Set to false before partners are invited.
 let TEST_PASSWORD_SIGNIN = false;   // turned on or off from Admin → Settings
 
+// Shown on the sign-in pages so people can find the email. Change it here if the sender changes.
+const SIGNIN_SENDER = 'Supabase Auth (noreply@mail.app.supabase.io)';
+const LOGOS = [['https://www.listoscalifornia.org/wp-content/uploads/2026/02/cropped-Listos2025-ReadyCALogo.png', 'Listos California'], ['https://www.caloes.ca.gov/wp-content/uploads/Logo-Header-Main.jpg', 'California Governor\'s Office of Emergency Services (Cal OES)']];
+const logosHtml = () => `<div class="logos">${LOGOS.map(([src, alt]) => `<img src="${src}" alt="${esc(alt)}" onerror="this.remove()">`).join('')}</div>`;
 const TOPICS = [
-  { id: 'msg', label: 'Tailoring messaging to high-risk communities', q: 'Which organizations or individuals do you go to when you want assistance making outreach messaging more culturally or linguistically relevant for communities you serve?' },
-  { id: 'out', label: 'Outreach and community mobilization', q: 'Which organizations or individuals do you go to when you want assistance mobilizing your community or constituency around a campaign that addresses an important issue?' },
+  { id: 'msg', label: 'Tailoring messaging to high-risk communities', q: 'Which organizations or individuals do you go to when you want assistance making outreach messaging more [[culturally or linguistically relevant]] for communities you serve?' },
+  { id: 'out', label: 'Outreach and community mobilization', q: 'Which organizations or individuals do you go to when you want assistance [[mobilizing your community or constituency]] around a campaign that addresses an important issue?' },
   // Wording drafted to match the other topics; the 2025 Alchemer wording was not in the files we have. Confirm with Valley Vision.
-  { id: 'emg', label: 'Emergency updates', q: 'Which organizations or individuals do you go to for timely, reliable emergency updates that you can share with the communities you serve?' },
-  { id: 'ideas', label: 'New ideas', q: 'Which organizations or individuals do you go to for new ideas, strategies, or tactics to improve community wellbeing?' },
-  { id: 'data', label: 'Working with data', q: 'Which organizations or individuals do you go to for assistance in obtaining or working with data to support a campaign that addresses an important issue?' }
+  { id: 'emg', label: 'Emergency updates', q: 'Which organizations or individuals do you go to for [[timely, reliable emergency updates]] that you can share with the communities you serve?' },
+  { id: 'ideas', label: 'New ideas', q: 'Which organizations or individuals do you go to for [[new ideas, strategies, or tactics]] to improve community wellbeing?' },
+  { id: 'data', label: 'Working with data', q: 'Which organizations or individuals do you go to for assistance in [[obtaining or working with data]] to support a campaign that addresses an important issue?' }
 ];
 const TOPIC = Object.fromEntries(TOPICS.map(t => [t.id, t]));
 // Barriers, asked on each topic page (choose up to 3). Codes are stored; labels can be reworded without changing data.
@@ -241,7 +248,9 @@ function topicOrderFor(orgId) {
 }
 let ORDER = TOPICS.slice();
 let STEPS = [];
-function setTopicOrder(orgId) { ORDER = window.__FIXED_TOPIC_ORDER ? TOPICS.slice() : topicOrderFor(orgId); STEPS = ['About your organization'].concat(ORDER.map(t => t.label)).concat(['Sharing and follow-up', 'Review and submit']); }
+const qHtml = q => esc(q).replace(/\[\[(.+?)\]\]/g, '<strong>$1</strong>');
+const qText = q => q.replace(/\[\[|\]\]/g, '');
+function setTopicOrder(orgId) { ORDER = window.__FIXED_TOPIC_ORDER ? TOPICS.slice() : topicOrderFor(orgId); STEPS = ['About you and your organization'].concat(ORDER.map(t => t.label)).concat(['Sharing and follow-up', 'Review and submit']); }
 setTopicOrder('');
 // the year the filled-in answers came from (an organization may have last answered in 2024 or 2023)
 const priorYear = () => S.priorResp ? String(2022 + S.priorResp.cycle_id) : PRIOR_LABEL;
@@ -453,7 +462,7 @@ async function startSurvey() {
 }
 async function loadSurvey(rid) {
   const [resp, prof, eng] = await Promise.all([
-    q(sb.from('responses').select('id,status,share_consent,interview,submitted_at,edited_after_submit,prefilled_from').eq('id', rid).single(), 'Loading survey'),
+    q(sb.from('responses').select('id,status,share_consent,interview,submitted_at,edited_after_submit,prefilled_from,respondent_name').eq('id', rid).single(), 'Loading survey'),
     q(sb.from('org_profiles').select('*').eq('response_id', rid).maybeSingle(), 'Loading profile'),
     q(sb.from('barriers').select('topic_id,choices,other_text').eq('response_id', rid), 'Loading answers')
   ]);
@@ -585,7 +594,7 @@ function onSearch(value) {
   if (value.trim().length < 2) { S.results = []; return renderSearchResults(); }
   searchTimer = setTimeout(async () => {
     try {
-      const rows = await q(sb.rpc('search_orgs', { q: value, max_results: 8 }), 'Searching');
+      const rows = await q(sb.rpc('search_orgs', { q: value, max_results: 12 }), 'Searching');
       if (S.query !== value) return;
       // partners already on this topic stay in the results, marked, so people can see "we already have them"
       S.results = rows.filter(r => r.id !== S.org.id).slice(0, 6);
@@ -652,13 +661,14 @@ const adminBar = () => !S.isAdmin ? '' : `<div class="adminbar" role="region" ar
   <button class="nav" data-action="admin-tab" data-v="dashboard">Dashboard</button><button class="nav" data-action="admin-tab" data-v="people">People</button><button class="nav" data-action="admin-tab" data-v="approvals">Approvals</button><button class="nav" data-action="admin-tab" data-v="nbo">Named by others</button><button class="nav" data-action="admin-tab" data-v="settings">Settings</button>
   <label class="vh" for="adminq">Open any organization</label><input id="adminq" placeholder="Open any organization…" value="${esc(S.adminQuery)}" data-input="admin-search">
   <span class="res">${S.adminResults.map(r => `<button data-action="open-org" data-id="${r.id}">${esc(r.name)}</button>`).join('')}</span></div>`;
-const brand = () => `<div class="brand"><div><p class="brand-name">Listos California Partner Survey</p><p class="brand-sub">Sent on behalf of Listos California by Valley Vision</p></div>
+const brand = () => `<div class="brand"><div><p class="brand-name">Listos California Community Network Survey</p><p class="brand-sub">From Listos California, a program of Cal OES</p></div>
   ${S.access ? `<div class="row small"><span class="brand-sub">Signed in as ${esc(S.email)}</span><button class="linkbtn" data-action="signout">Sign out</button></div>` : ''}</div>`;
 const viewLoading = () => `<div class="center"><p class="muted">Loading…</p></div>`;
 const viewSignin = () => `<div class="center"><div class="panel narrow">
-  <h1>Sign in to your organization's survey</h1>
-  <p>The yearly Listos California partner survey, run with Valley Vision and Root Change.</p>
-  <p class="muted">Enter your work email. We'll email you a 6-digit code (and a link), so there's no password to remember.</p>
+  ${logosHtml()}
+  <h1>Listos California Community Network Survey</h1>
+  <p>Each year <strong>Listos California</strong>, a program of the California Governor's Office of Emergency Services (<strong>Cal OES</strong>), asks organizations across the state which others they work with, to see where disaster-readiness support is strong and where there are gaps. Sign in to answer for your organization.</p>
+  <p class="muted">Enter your work email. We'll email you a 6-digit code (and a link), so there's no password to remember. The email comes from <strong>${esc(SIGNIN_SENDER)}</strong>; if you don't see it, check your spam or junk folder.</p>
   <div class="field"><label class="lbl" for="em">Work email</label>
   <input id="em" class="txt" type="email" autocomplete="email" placeholder="name@yourorganization.org" value="${esc(S.email)}" data-enter="send-link">
   ${S.emailError ? `<p class="err">${esc(S.emailError)}</p>` : ''}</div>
@@ -674,7 +684,7 @@ const viewCheck = () => `<div class="center"><div class="panel narrow"><h1>Check
   <input id="code" class="txt" inputmode="numeric" autocomplete="one-time-code" maxlength="10" value="${esc(S.codeVal || '')}" style="max-width:200px;letter-spacing:.15em;font-size:20px" data-enter="verify-code"${S.codeError ? ' aria-invalid="true" aria-describedby="code-err"' : ''}>
   ${S.codeError ? `<p class="err" id="code-err" role="alert">${esc(S.codeError)}</p>` : ''}${S.codeNote ? `<p class="box small" role="status">${esc(S.codeNote)}</p>` : ''}</div>
   <button class="btn primary" data-action="verify-code" ${S.verifying ? 'disabled' : ''}>${S.verifying ? 'Checking…' : 'Sign in'}</button>
-  <p class="small muted">Not there after a few minutes? Check your spam, Junk or Quarantine folder. Got more than one email? Use the code in the newest one. Codes work once and expire after an hour.</p>
+  <p class="small muted">The email comes from ${esc(SIGNIN_SENDER)}. Not there after a few minutes? Check your spam, Junk or Quarantine folder. Got more than one email? Use the code in the newest one. Codes work once and expire after an hour.</p>
   <div class="row"><button class="linkbtn" data-action="send-link-again" ${S.sending ? 'disabled' : ''}>${S.sending ? 'Sending…' : 'Send a new email'}</button><button class="linkbtn" data-action="to-signin">Use a different email</button></div>${helpLine()}</div></div>`;
 // People whose email didn't match an organization: let them say which one they're with
 function viewPending() {
@@ -750,7 +760,7 @@ function viewHome() {
   if (submitted && S.resp.edited_after_submit) intro = `<p>You changed answers after submitting on ${esc(fmtDay(S.resp.submitted_at))}. Your changes are saved. Please review and resubmit to tell us you're done.${esc(closesText())}</p>`;
   else if (submitted) intro = `<p>Submitted on ${esc(fmtDay(S.resp.submitted_at))}. Thank you. Anyone at your organization can still make changes${S.closes ? ' until ' + esc(fmtDay(S.closes)) : ' until the survey closes'}.</p>`;
   else if (started) intro = `<p>${pr && pr.carried ? `<span class="prog-line">${pr.done} of ${plural(pr.carried, 'organization', 'organizations')} from ${priorYear()} answered${pr.added ? ' · ' + plural(pr.added, 'new organization', 'new organizations') + ' added' : ''}.</span> ` : pr && pr.added ? `<span class="prog-line">${plural(pr.added, 'organization', 'organizations')} added so far.</span> ` : ''}Your answers are saved and will be included even if you don't submit. Submitting tells us they're complete.${esc(closesText())}</p>`;
-  else if (hasPrior) intro = `<div class="about"><p><strong>Welcome back.</strong> Each year Listos California, Valley Vision and Root Change ask organizations across the state which others they work with, to map where support is strong and where there are gaps. ${esc(S.org.name)} took part in ${priorYear()}${S.priorBy ? ', when ' + esc(S.priorBy) + ' answered for your organization' : ''}.</p>
+  else if (hasPrior) intro = `<div class="about"><p><strong>Welcome back.</strong> Each year Listos California asks organizations across the state which others they work with, to map where support is strong and where there are gaps. ${esc(S.org.name)} took part in ${priorYear()}${S.priorBy ? ', when ' + esc(S.priorBy) + ' answered for your organization' : ''}.</p>
       <p>You don't need to remember what was said last time: we've filled in your organization's ${priorYear()} answers, and you'll go through them one by one and tell us what has changed.</p>
       <h3 style="margin-top:4px">How it works</h3>
       <ol class="howto">
@@ -760,7 +770,7 @@ function viewHome() {
         <li><strong>Review the list and submit.</strong></li>
       </ol>
       <p>Updating usually takes about 10 minutes. Your answers save as you go, so you can stop and come back at any time.${esc(closesText())}</p></div>`;
-  else intro = `<div class="about"><p><strong>About this survey.</strong> Listos California helps community groups across the state get ready for disasters. Each year, Valley Vision and Root Change map which organizations work together, so Listos can see where support is strong and where there are gaps.</p>
+  else intro = `<div class="about"><p><strong>About this survey.</strong> Listos California, a program of Cal OES, helps community groups across the state get ready for disasters. Each year Listos California asks organizations which others they work with, to see where support is strong and where there are gaps.</p>
       <p>${esc(S.org.name)} came up as part of Listos California's network, either through work with Listos or because other organizations mentioned working with you. We'd like to hear from you. There are no right or wrong answers, and you don't need to look anything up.</p>
       <h3 style="margin-top:4px">How it works</h3>
       <ol class="howto">
@@ -781,7 +791,7 @@ function viewHome() {
     ${hasPrior && !started ? `<div class="box"><strong>Filled in from your ${priorYear()} survey:</strong> ${esc(S.priorSummary)}</div>` : ''}
     <div class="row"><button class="btn primary" data-action="start" ${S.starting ? 'disabled' : ''}>${startLabel}</button></div>
     ${hasPrior || started ? helpLine() : ''}
-    <div class="consent"><p><strong>How your answers are used.</strong> Your organization's answers go to Valley Vision and Root Change for the Listos California network study. Reports and network maps may show your organization's name and its connections. Answers are kept so you can update them in future rounds, and anyone at your organization who signs in can see and edit them.</p></div>
+    <div class="consent"><p><strong>How your answers are used.</strong> Your organization's answers go to Listos California, a Cal OES program, and its research partners Valley Vision and Root Change, for the Listos California network study. Reports and network maps may show your organization's name and its connections. Answers are kept so you can update them in future rounds, and anyone at your organization who signs in can see and edit them.</p></div>
   </div></div>
   <div class="col-side">
     <details class="panel fold"${S.fold.people ? ' open' : ''} data-fold="people"><summary><h3>People with access <span class="muted small">(${S.people.length})</span></h3></summary>
@@ -797,7 +807,7 @@ function viewSurvey() {
   const body = S.step === 0 ? profileHtml() : S.step <= 5 ? topicHtml(ORDER[S.step - 1]) : S.step === 6 ? closingHtml() : reviewHtml();
   const nextLabel = S.step < 7 ? 'Next' : (S.resp.status === 'submitted' ? 'Resubmit survey' : 'Submit survey');
   return `<div class="page">
-  <div class="orghead survey-head"><div><p class="eyebrow">${esc(S.org.name)}</p><h1>${CYCLE_LABEL} Partner Survey</h1></div>
+  <div class="orghead survey-head"><div><p class="eyebrow">${esc(S.org.name)}</p><h1>${CYCLE_LABEL} Community Network Survey</h1></div>
     <div class="row"><span class="small muted" id="savestate">${S.saveFailed && !S.saving ? 'Not saved: check your connection' : savedText}</span><button class="btn sm" data-action="go-home">Back to organization page</button></div></div>
   <section class="content">
     <div class="progress"><div class="row" style="justify-content:space-between"><p class="small muted" tabindex="-1" data-focus-heading>Section ${S.step + 1} of 8: ${esc(STEPS[S.step])}</p>
@@ -829,9 +839,16 @@ function chipField(title, field, options, max, help) {
 function profileHtml() {
   const p = S.profile;
   const roleIsOther = p.org_role && !ROLES.slice(0, -1).includes(p.org_role);
-  return `<div class="field"><p class="eyebrow">Section 1</p><h2>About your organization</h2>
-    ${S.priorResp ? `<div class="box"><p><strong>Please check each answer below.</strong> They're filled in from ${S.priorBy ? esc(S.priorBy) + "'s " : 'your '}${priorYear()} response, and a lot can change in a year: counties served, languages, the groups you work with. Update anything that's different now. Your role is left blank because it's about you, the person filling this in.</p></div>`
-      : '<p class="muted">Tell us a little about your organization. All questions are optional, but they help us understand your work.</p>'}</div>
+  return `<div class="field"><p class="eyebrow">Section 1</p><h2>About you and your organization</h2>
+    ${S.priorResp ? `<div class="box"><p><strong>Please check each answer below.</strong> They're filled in from ${S.priorBy ? esc(S.priorBy) + "'s " : 'your '}${priorYear()} response, and a lot can change in a year: counties served, languages, the groups you work with. Update anything that's different now. Your name and role are left blank because they're about you, the person filling this in.</p></div>`
+      : '<p class="muted">Tell us a little about yourself and your organization. All questions are optional, but they help us understand your work.</p>'}</div>
+  <div class="field aboutyou"><h3 style="margin:0">About you</h3>
+    <label class="lbl" for="rname">Your name</label>
+    <input id="rname" class="txt" style="max-width:420px" autocomplete="name" value="${esc(S.resp.respondent_name || '')}" data-blur="resp-name">
+    <label class="lbl" for="role">Your role at ${esc(S.org.name)}</label>
+    <select id="role" class="txt" style="max-width:420px" data-change="role"><option value="">Choose a role</option>${ROLES.map(r => `<option value="${esc(r)}"${p.org_role === r || (roleIsOther && r.startsWith('Other')) ? ' selected' : ''}>${esc(r.replace(' - Write In (Required)', ''))}</option>`).join('')}</select>
+    ${p.org_role && p.org_role.startsWith('Other') || roleIsOther ? `<label class="lbl" for="roleother">Your role</label><input id="roleother" class="txt" style="max-width:420px" value="${esc(roleIsOther ? p.org_role.replace(/^Other: /, '') : '')}" data-blur="role-other">` : ''}</div>
+  <div class="field"><h3 style="margin:0">About ${esc(S.org.name)}</h3></div>
   <div class="field"><label class="lbl" for="homecounty" style="font-size:16px">Where is your organization based?</label>
     <p class="small muted">The county of your main office. This can be different from the counties you serve.</p>
     <select id="homecounty" class="txt" style="max-width:360px" data-change="home"><option value="">Choose a county</option>${COUNTIES.concat(['Outside California']).map(c => `<option${p.home_county === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
@@ -843,10 +860,7 @@ function profileHtml() {
   ${chipField('Groups you work with', 'groups_served', GROUPS, 3, 'If you work with several groups regularly.')}
   ${chipField('Racial and ethnic communities you primarily work with', 'communities', COMMS, 3, '')}
   ${chipField("Your organization's greatest strengths around campaigning", 'strengths', STRENGTHS, 3, '')}
-  <div class="field"><label class="lbl" for="role" style="font-size:16px">Your role at ${esc(S.org.name)} (the person filling this in)</label>
-    <select id="role" class="txt" style="max-width:420px" data-change="role"><option value="">Choose a role</option>${ROLES.map(r => `<option value="${esc(r)}"${p.org_role === r || (roleIsOther && r.startsWith('Other')) ? ' selected' : ''}>${esc(r.replace(' - Write In (Required)', ''))}</option>`).join('')}</select>
-    ${p.org_role && p.org_role.startsWith('Other') || roleIsOther ? `<label class="lbl" for="roleother">Your role</label><input id="roleother" class="txt" style="max-width:420px" value="${esc(roleIsOther ? p.org_role.replace(/^Other: /, '') : '')}" data-blur="role-other">` : ''}
-  </div>`;
+  `;
 }
 function cardHtml(t) {
   const ui = S.ui;
@@ -877,7 +891,8 @@ function cardHtml(t) {
     }
   } else if (t.source === 'added') {
     if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', 'Tell us a little about this organization, then save. You can skip this if you are not sure.', 'Save details');
-    else body = (isNewOrg && !t.partner_type && !(t.partner_groups || []).length ? `<div class="ask"><p class="ask-q">What kind of organization is this?</p><div><button class="btn sm" data-action="open-ed" data-id="${t.id}">Add its details</button></div></div>` : '') + contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this organization</button></div>`;
+    else body = (isNewOrg && !t.partner_type && !(t.partner_groups || []).length ? `<div class="ask"><p class="ask-q">What kind of organization is this?</p><div><button class="btn sm" data-action="open-ed" data-id="${t.id}">Add its details</button></div></div>`
+      : `<div><button class="linkbtn" data-action="open-ed" data-id="${t.id}">${t.partner_type || (t.partner_groups || []).length ? 'Edit what you told us about them' : 'Add what you know about them (optional)'}</button></div>`) + contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this organization</button></div>`;
   }
   return `<div class="card${dim ? ' card-dim' : ''}" id="card-${t.id}" data-open="${t.source === 'carried' && t.outcome === 'not_confirmed' ? 1 : 0}"><div class="card-top"><div><p class="card-name">${esc(nm)}</p><p class="card-meta">${esc(meta)}</p><p class="card-origin">${esc(origin)}</p></div>
     ${pill ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</div>${body}</div>`;
@@ -931,7 +946,7 @@ function topicHtml(topic) {
   const carried = S.ties.filter(t => t.topic_id === topic.id && t.source === 'carried');
   const added = S.ties.filter(t => t.topic_id === topic.id && t.source === 'added');
   const items = sugItems(topic.id);
-  let h = `<div class="spotlight"><p class="eyebrow" style="color:#084C49">Topic ${S.step} of 5 · ${esc(topic.label)}</p><h2 class="spot-q">${esc(topic.q)}</h2></div>`;
+  let h = `<div class="spotlight"><p class="eyebrow" style="color:#084C49">Topic ${S.step} of 5</p><h2 class="spot-t">${esc(topic.label)}</h2><p class="spot-q">${qHtml(topic.q)}</p></div>`;
   if (carried.length) { const d = carried.filter(t => t.outcome !== 'not_confirmed').length;
     h += `<div class="sechead"><h3>Organizations from your ${priorYear()} survey <span class="small muted" style="font-weight:400">· ${d} of ${carried.length} answered</span></h3><p class="small muted">Do you still work with each one on this? We only keep an organization on your list if you say Yes. If you weren't here last time, it's fine to say Not sure.</p></div>` + carried.map(cardHtml).join(''); }
   if (S.sugg && S.sugg.names_shown && items.length) h += `<div class="sechead"><h3>Organizations that named you</h3><p class="small muted">These organizations named you for this topic. Do you work with them?</p></div>` + items.map(i => suggestionHtml(topic.id, i)).join('');
@@ -959,9 +974,9 @@ function radio(field, value, label) {
   return `<button class="opt${on ? ' opt-on' : ''}" aria-pressed="${on}" data-action="resp-field" data-field="${field}" data-v="${value}"><span class="dot${on ? ' dot-on' : ''}" aria-hidden="true"></span>${esc(label)}</button>`;
 }
 const closingHtml = () => `<div class="field"><p class="eyebrow">Last questions</p><h2>Sharing and follow-up</h2></div>
-  <div class="field"><h3>Can we let the organizations you named know that you named them?</h3>
-    <p class="small muted">If yes, they may see your organization's name as a suggestion when they take the survey. We never share anything else you told us.</p>
-    ${radio('share_consent', 'yes', 'Yes, they can see that we named them')}${radio('share_consent', 'no', 'No, keep our answers private')}</div>
+  <div class="field"><h3>If an organization you named also takes this survey, can we suggest your organization as one of their connections?</h3>
+    <p class="small muted">We'd only suggest that they may work with you. We won't share anything else from your answers.</p>
+    ${radio('share_consent', 'yes', 'Yes, you can suggest us')}${radio('share_consent', 'no', 'No, keep our answers private')}</div>
   <div class="field"><h3>Would you be willing to take part in a follow-up interview?</h3>
     <p class="small muted">To share more about your organization's experience with topics in this survey, such as neighborhood block parties, summits or networking. If yes, we'll reach out at your email.</p>
     ${radio('interview', 'yes', 'Yes, feel free to reach out!')}${radio('interview', 'no', 'No, thank you.')}</div>`;
@@ -1557,6 +1572,7 @@ document.addEventListener('focusout', e => {
   const el = e.target, k = el.dataset && el.dataset.blur; if (!k) return;
   if (k === 'contact' && !el.value.trim() && S.contactErr[el.dataset.org]) { delete S.contactErr[el.dataset.org]; render(); }
   if (k === 'contact' && el.value.trim() && el.value.trim().toLowerCase() !== (S.contacts[el.dataset.org] || '')) saveContact(el.dataset.org, el.value);
+  if (k === 'resp-name' && el.value.trim() !== (S.resp.respondent_name || '')) setRespField('respondent_name', el.value.trim() || null);
   if (k === 'role-other' && el.value.trim()) saveProfile({ org_role: 'Other: ' + el.value.trim() });
   if (k === 'barrier-other' && el.value.trim() !== ((S.bar[el.dataset.topic] || {}).other_text || '')) saveBarrier(el.dataset.topic, { other_text: el.value.trim() });
 });
