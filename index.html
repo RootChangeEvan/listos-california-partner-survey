@@ -93,6 +93,9 @@ label.lbl,.lbl{font-weight:600;font-size:14px}
 .result:first-child{border-top:none}.result:hover{background:#EEF1EF}
 .result-new{color:#084C49;font-weight:700;background:#E3F0EE;display:flex;align-items:center;gap:10px}.result-new:hover{background:#D3E8E5}
 .result-new .plus{flex:none;width:26px;height:26px;border-radius:50%;background:#0B6763;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1}
+.draft{background:#fff;border:2px solid #0E6F68;border-radius:10px;padding:14px 16px;margin-top:6px}.draft-h{margin:0 0 4px;font-size:16px}.draft .field{margin:0}
+.just-added{margin:4px 0 0;color:#0E6F68;font-weight:600;font-size:14px;animation:jafade 5s forwards}@keyframes jafade{0%,70%{opacity:1}100%{opacity:0}}
+.listnote{font-size:14px;color:#4B5A58;margin:16px 0 4px}
 .addtile{background:#EEF6F4;border:1px solid #BFDAD5;border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .addtile h3{display:flex;align-items:center;gap:10px}.addtile .plus{flex:none;width:28px;height:28px;border-radius:50%;background:#0B6763;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;font-weight:400}
 .addtile .txt{background:#fff}
@@ -525,10 +528,11 @@ const addPartner = (orgId, isNew) => save(async () => {
   const topic = ORDER[S.step - 1].id;
   const row = await q(sb.from('ties').insert({ response_id: S.resp.id, cycle_id: 4, from_org: S.org.id, to_org: orgId, topic_id: topic, source: 'added', outcome: 'added' }).select('id').single(), 'Adding organization');
   S.query = ''; S.results = [];
-  if (isNew) S.ui['ed' + row.id] = { type: '', groups: [] };
   await loadTies();
-  const t = tie(row.id); announce((t ? partnerName(t) : 'Partner') + ' added');
-  S.focusNext = { sel: '#ta' };
+  const t = tie(row.id);
+  openDraft(row.id);
+  announce((t ? partnerName(t) : 'Organization') + ' added. Add details if you like, then choose Done.');
+  S.focusNext = { sel: '#done-' + row.id, noScroll: true };
 });
 // a partner already on this topic's list: jump to its card instead of adding it again
 function goToCard(tieId) {
@@ -547,15 +551,33 @@ const addNewOrg = name => save(async () => {
   const already = listedTie(id, topic);
   if (already) { S.afterSave = () => goToCard(already.id); return; }
   const row = await q(sb.from('ties').insert({ response_id: S.resp.id, cycle_id: 4, from_org: S.org.id, to_org: id, topic_id: topic, source: 'added', outcome: 'added' }).select('id').single(), 'Adding organization');
-  S.query = ''; S.results = []; S.ui['ed' + row.id] = { type: '', groups: [] };
+  S.query = ''; S.results = [];
   await loadTies();
-  announce(name + ' added as a new organization. Choose its type below.');
+  openDraft(row.id);
+  announce(name + ' added as a new organization. Choose its type below, then choose Done.');
   S.focusNext = { sel: '#pt' + row.id };
 });
 const removeAdded = id => save(async () => {
   await q(sb.from('ties').delete().eq('id', id), 'Removing organization');
   S.ties = S.ties.filter(t => t.id !== id);
+  if (S.draft === id) { S.draft = null; delete S.ui['ed' + id]; S.focusNext = { sel: '#ta', noScroll: true }; }
 });
+// The organization being added sits in a framed draft inside the add box until the person chooses Done.
+function openDraft(id) {
+  const t = tie(id);
+  S.draft = id; S.ui['ed' + id] = { type: (t && t.partner_type) || '', groups: ((t && t.partner_groups) || []).slice(0, 3) };
+}
+const draftChanged = id => { const t = tie(id), e = S.ui['ed' + id]; return t && e && (e.type !== (t.partner_type || '') || e.groups.join('|') !== (t.partner_groups || []).join('|')); };
+// Done: keep what they chose, drop the card into the list, and put the cursor back in the search box
+function finishDraft(focus) {
+  const id = S.draft; if (!id) return;
+  S.draft = null;
+  const t = tie(id);
+  if (t) { S.justAdded = { id, name: partnerName(t) }; clearTimeout(S.justAddedTimer); S.justAddedTimer = setTimeout(() => { S.justAdded = null; const n = document.getElementById('just-added'); if (n) n.remove(); }, 5000); }
+  if (focus) S.focusNext = { sel: '#ta', noScroll: true };
+  if (draftChanged(id)) return saveNewDetails(id);
+  delete S.ui['ed' + id]; render();
+}
 const saveNewDetails = id => save(async () => {
   const e = S.ui['ed' + id];
   await q(sb.from('ties').update({ partner_type: e.type || null, partner_groups: e.groups }).eq('id', id), 'Saving details');
@@ -827,7 +849,7 @@ function stepNote(i) {
   const d = c.filter(t => t.outcome !== 'not_confirmed').length;
   return d === c.length ? ' (done)' : ' (' + d + ' of ' + c.length + ' answered)';
 }
-function goStep(n) { S.step = n; S.query = ''; S.results = []; rememberStep(); render(); window.scrollTo(0, 0); focusHeading(); }
+function goStep(n) { if (S.draft) finishDraft(false); S.step = n; S.query = ''; S.results = []; rememberStep(); render(); window.scrollTo(0, 0); focusHeading(); }
 const chip = (label, on, action, attrs, full) => `<button class="chip${on ? ' chip-on' : full ? ' chip-full' : ''}" aria-pressed="${on}" data-action="${action}" ${attrs}>${esc(label)}</button>`;
 function chipField(title, field, options, max, help) {
   const vals = S.profile[field] || [];
@@ -865,7 +887,7 @@ function profileHtml() {
 function cardHtml(t) {
   const ui = S.ui;
   const nm = partnerName(t), isNewOrg = t.partner && t.partner.needs_review;
-  let meta = t.partner_type || (t.partner_groups && t.partner_groups.length) ? [t.partner_type].concat(t.partner_groups && t.partner_groups.length ? ['Works with ' + t.partner_groups.join(', ').toLowerCase()] : []).filter(Boolean).join(' · ') : (t.source === 'added' && isNewOrg ? 'New organization' : 'No type or groups on file yet');
+  let meta = t.partner_type || (t.partner_groups && t.partner_groups.length) ? [t.partner_type].concat(t.partner_groups && t.partner_groups.length ? ['Works with ' + t.partner_groups.join(', ').toLowerCase()] : []).filter(Boolean).join(' · ') : (t.source === 'added' ? (isNewOrg ? 'New organization' : '') : 'No type or groups on file yet');
   const origin = t.source === 'carried' ? 'From your ' + priorYear() + ' survey' + (S.priorBy ? ' · entered by ' + S.priorBy : '') : 'Added in this survey';
   const pills = { kept: [S.corrections[t.to_org] ? 'Still working together · correction suggested' : 'Still working together', 'pill-ok'], unsure: ['Not sure', 'pill-warn'], ended: ['No longer working together', 'pill-off'], mistake: ['Removed · entered by mistake', 'pill-off'] };
   const pill = t.source === 'added' ? ['Added', 'pill-ok'] : pills[t.outcome];
@@ -890,11 +912,10 @@ function cardHtml(t) {
         ${!S.corrections[t.to_org] && o !== 'ended' && o !== 'mistake' ? `<div><button class="linkbtn" data-action="start-co" data-id="${t.id}">${t.partner_type || (t.partner_groups || []).length ? 'Suggest a correction to their details' : 'Add their details'}</button></div>` : ''}</div>`;
     }
   } else if (t.source === 'added') {
-    if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', 'Tell us a little about this organization, then save. You can skip this if you are not sure.', 'Save details');
-    else body = (isNewOrg && !t.partner_type && !(t.partner_groups || []).length ? `<div class="ask"><p class="ask-q">What kind of organization is this?</p><div><button class="btn sm" data-action="open-ed" data-id="${t.id}">Add its details</button></div></div>`
-      : `<div><button class="linkbtn" data-action="open-ed" data-id="${t.id}">${t.partner_type || (t.partner_groups || []).length ? 'Edit what you told us about them' : 'Add what you know about them (optional)'}</button></div>`) + contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this organization</button></div>`;
+    if (ui['ed' + t.id]) body = detailsEditor(t.id, 'ed', 'Tell us a little about this organization, then save.', 'Save details') + contactField(t.to_org) + `<div><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove this organization</button></div>`;
+    else body = '';
   }
-  return `<div class="card${dim ? ' card-dim' : ''}" id="card-${t.id}" data-open="${t.source === 'carried' && t.outcome === 'not_confirmed' ? 1 : 0}"><div class="card-top"><div><p class="card-name">${esc(nm)}</p><p class="card-meta">${esc(meta)}</p><p class="card-origin">${esc(origin)}</p></div>
+  return `<div class="card${dim ? ' card-dim' : ''}" id="card-${t.id}" data-open="${t.source === 'carried' && t.outcome === 'not_confirmed' ? 1 : 0}"><div class="card-top"><div><p class="card-name">${esc(nm)}</p>${meta ? `<p class="card-meta">${esc(meta)}</p>` : ''}<p class="card-origin">${esc(origin)}${t.source === 'added' && !ui['ed' + t.id] ? ` · <button class="linkbtn" data-action="open-ed" data-id="${t.id}">Edit</button>` : ''}</p></div>
     ${pill ? `<span class="pill ${pill[1]}">${esc(pill[0])}</span>` : ''}</div>${body}</div>`;
 }
 function detailsEditor(id, kind, note, label) {
@@ -904,7 +925,7 @@ function detailsEditor(id, kind, note, label) {
     <select id="pt${id}" class="txt" style="max-width:360px" data-change="ptype" data-kind="${kind}" data-id="${id}"><option value="">Choose a type</option>${PTYPES.map(p => `<option value="${esc(p[0])}"${e.type === p[0] ? ' selected' : ''}>${esc(p[1])}</option>`).join('')}</select>
     <p class="lbl">Groups they work with (up to 3)</p>
     <div class="chips">${GROUPS.map(g => chip(g, e.groups.includes(g), 'gchip', `data-kind="${kind}" data-id="${id}" data-v="${esc(g)}"`, e.groups.length >= 3)).join('')}</div>
-    <div class="row"><button class="btn sm primary" data-action="${kind === 'co' ? 'send-co' : 'save-ed'}" data-id="${id}">${label}</button>${kind === 'co' ? `<button class="linkbtn" data-action="cancel-co" data-id="${id}">Cancel</button>` : `<button class="linkbtn" data-action="skip-ed" data-id="${id}">Skip for now</button>`}</div></div>`;
+    ${label ? `<div class="row"><button class="btn sm primary" data-action="${kind === 'co' ? 'send-co' : 'save-ed'}" data-id="${id}">${label}</button>${kind === 'co' ? `<button class="linkbtn" data-action="cancel-co" data-id="${id}">Cancel</button>` : `<button class="linkbtn" data-action="skip-ed" data-id="${id}">Cancel</button>`}</div>` : ''}</div>`;
 }
 function contactField(orgId) {
   const bad = S.contactErr[orgId];
@@ -947,19 +968,32 @@ function topicHtml(topic) {
   const added = S.ties.filter(t => t.topic_id === topic.id && t.source === 'added');
   const items = sugItems(topic.id);
   let h = `<div class="spotlight"><p class="eyebrow" style="color:#084C49">Topic ${S.step} of 5</p><h2 class="spot-t">${esc(topic.label)}</h2><p class="spot-q">${qHtml(topic.q)}</p></div>`;
-  if (carried.length) { const d = carried.filter(t => t.outcome !== 'not_confirmed').length;
-    h += `<div class="sechead"><h3>Organizations from your ${priorYear()} survey <span class="small muted" style="font-weight:400">· ${d} of ${carried.length} answered</span></h3><p class="small muted">Do you still work with each one on this? We only keep an organization on your list if you say Yes. If you weren't here last time, it's fine to say Not sure.</p></div>` + carried.map(cardHtml).join(''); }
+  const draft = S.draft && added.find(t => t.id === S.draft);
+  const listed = added.filter(t => t !== draft);
+  const listedHere = listed.length || carried.some(t => t.outcome === 'kept') || items.some(i => i.answer === 'confirmed');
+  // one add box, always in the same place under the question
+  h += `<div class="addtile"><h3><span class="plus" aria-hidden="true">+</span>${listedHere ? 'Any other organizations?' : 'Add an organization'}</h3><p class="small muted">${draft ? 'Finish the organization below, then choose Done to add the next one.' : listedHere ? 'Start typing to add another. Add as many as apply.' : "Add as many as apply. Start typing, and we'll suggest organizations already in the system."}</p>
+    <label class="vh" for="ta">Organization name</label><input id="ta" class="txt" type="text" autocomplete="off" placeholder="${draft ? 'Choose Done below first' : "Start typing an organization's name"}" value="${esc(S.query)}" data-input="search"${draft ? ' disabled' : ''}>
+    <div id="ta-results">${draft ? '' : searchResultsHtml()}</div>${draft ? draftHtml(draft) : ''}</div>`;
+  // what's on the list for this topic: this time's additions, then last survey's organizations to answer
+  const n = listed.length + carried.length;
+  if (n || S.justAdded) {
+    h += `<div class="sechead"><h3>Your list for this topic${n ? ` <span class="small muted" style="font-weight:400">· ${n}</span>` : ''}</h3>
+      ${S.justAdded && listed.some(t => t.id === S.justAdded.id) ? `<p class="just-added" id="just-added" role="status">✓ Added ${esc(S.justAdded.name)}</p>` : ''}</div>`;
+    h += listed.slice().reverse().map(cardHtml).join('');
+    if (carried.length) { const d = carried.filter(t => t.outcome !== 'not_confirmed').length;
+      h += `<p class="listnote"><b>From your ${priorYear()} survey</b> · ${d} of ${carried.length} answered. Do you still work with each one on this? We only keep an organization on your list if you say Yes. If you weren't here last time, it's fine to say Not sure.</p>` + carried.map(cardHtml).join(''); }
+  }
   if (S.sugg && S.sugg.names_shown && items.length) h += `<div class="sechead"><h3>Organizations that named you</h3><p class="small muted">These organizations named you for this topic. Do you work with them?</p></div>` + items.map(i => suggestionHtml(topic.id, i)).join('');
   else if (sugCount(topic.id)) h += `<div class="box box-amber">${plural(sugCount(topic.id), 'organization', 'organizations')} named you for this topic in ${PRIOR_LABEL}.</div>`;
-  if (added.length) h += `<div class="sechead"><h3>Added this time</h3></div>` + added.map(cardHtml).join('');
-  const listedHere = added.length || carried.some(t => t.outcome === 'kept') || items.some(i => i.answer === 'confirmed');
-  // finish a new organization's details before adding the next one, so the page reads top to bottom
-  const editing = added.find(t => S.ui['ed' + t.id]);
-  if (editing) return h + `<div class="addtile"><p class="small muted">Save or skip the details for ${esc(partnerName(editing))} above. Then you can add more organizations here.</p></div>` + barrierHtml(topic.id);
-  h += `<div class="addtile"><h3><span class="plus" aria-hidden="true">+</span>${listedHere ? 'Any other organizations?' : 'Add an organization'}</h3><p class="small muted">${listedHere ? 'Start typing to add another. Add as many as apply.' : "Add as many as apply. Start typing, and we'll suggest organizations already in the system."}</p>
-    <label class="vh" for="ta">Organization name</label><input id="ta" class="txt" type="text" autocomplete="off" placeholder="Start typing an organization's name" value="${esc(S.query)}" data-input="search">
-    <div id="ta-results">${searchResultsHtml()}</div></div>`;
   return h + barrierHtml(topic.id);
+}
+function draftHtml(t) {
+  const isNewOrg = t.partner && t.partner.needs_review;
+  return `<div class="draft" id="card-${t.id}"><p class="draft-h">Adding <b>${esc(partnerName(t))}</b> <span class="small muted">· ${isNewOrg ? 'new to the list' : 'already in the system'}</span></p>
+    ${detailsEditor(t.id, 'ed', isNewOrg ? 'What kind of organization is this, and who do they work with? Optional, but it helps.' : 'Add what you know about them, or leave it as is. Optional.', null)}
+    ${contactField(t.to_org)}
+    <div class="row"><button class="btn primary" id="done-${t.id}" data-action="draft-done" data-id="${t.id}">Done, add to list</button><button class="linkbtn" data-action="remove-added" data-id="${t.id}">Remove</button></div></div>`;
 }
 function barrierHtml(t) {
   const cur = S.bar[t] || { choices: [], other_text: '' }, vals = cur.choices, full = vals.length >= 3;
@@ -1496,11 +1530,12 @@ document.addEventListener('click', async e => {
     case 'skip-ed': delete S.ui['ed' + id]; S.focusNext = { sel: '#ta', noScroll: true }; return render();
     case 'open-ed': { const t = tie(id); S.ui['ed' + id] = { type: t.partner_type || '', groups: (t.partner_groups || []).slice(0, 3) }; S.focusNext = { sel: '#pt' + id, noScroll: true }; return render(); }
     case 'remove-added': return removeAdded(id);
+    case 'draft-done': return finishDraft(true);
     case 'sugg': if (b.getAttribute('aria-pressed') === 'true') return; return answerSuggestion(b.dataset.topic, b.dataset.org, b.dataset.v || null);
     case 'sugg-no': S.ui[b.dataset.key] = true; return render();
     case 'sugg-cancel': delete S.ui[b.dataset.key]; return render();
-    case 'add-org': return addPartner(id, false);
-    case 'add-new': return addNewOrg(S.query.trim());
+    case 'add-org': if (S.draft) finishDraft(false); return addPartner(id, false);
+    case 'add-new': if (S.draft) finishDraft(false); return addNewOrg(S.query.trim());
     case 'resp-field': return setRespField(b.dataset.field, b.dataset.v);
     case 'admin-tab': return openAdmin(b.dataset.v);
     case 'dash-refresh': return loadDash();
