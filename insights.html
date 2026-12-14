@@ -145,7 +145,7 @@ ul.why{margin:0;padding-left:16px;font-size:13px;color:var(--text-2);display:fle
 .card .small-m{padding:0 0 4px}
 .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two-col h3{margin:0 0 4px;font-size:16px}@media (max-width:760px){.two-col{grid-template-columns:1fr}}
 ul.plain{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.chart .lbl.sm{font-size:11px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:3px;stroke-linejoin:round}
-.ego3d{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0}.ego3d .btn{margin-top:28px}.ego3d canvas{display:block}.g3tip{font:13px/1.4 inherit;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.ego3d{min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0}.g3bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;padding:10px 14px;border-bottom:1px solid var(--line);box-sizing:border-box}.g3bar label{font-size:13px;font-weight:600;color:var(--text-2);display:flex;gap:6px;align-items:center}.g3bar select{font:inherit;font-weight:500;border:1px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--surface);color:var(--text)}.g3bar .small-m{padding:0}.g3stage{position:relative;width:100%}.g3canvas{position:absolute;inset:0}.g3labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}.g3name{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;color:var(--text);text-shadow:0 0 3px var(--surface),0 0 3px var(--surface),0 0 2px var(--surface);will-change:transform}.g3ego{font-size:13px;font-weight:700}.ego3d .btn{margin-top:28px}.ego3d canvas{display:block}.g3tip{font:13px/1.4 inherit;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .chart .lbl{font-size:12px;fill:var(--text);font-weight:600}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:900px){.kpis,.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-row.wide{grid-template-columns:130px 1fr 44px}.bar-row.wide .muted-n{display:none}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
@@ -826,6 +826,7 @@ function allAdjacency() {
   return (S.adjAll = adj);
 }
 async function showEgo3d(X, P) {
+  dispose3d();
   const box = document.getElementById('ego3d'); if (!box) return;
   box.innerHTML = '<p class="small-m" style="padding:20px">Loading the 3D view…</p>';
   try { await loadScript(FG3D_SRC); } catch (e) { box.innerHTML = `<p class="small-m" style="padding:20px">${esc(e.message)}. Check your connection and try again.</p>`; return; }
@@ -845,23 +846,62 @@ async function showEgo3d(X, P) {
   nodes.forEach(a => (adj.get(a.n) || []).forEach(b => { if (!byN.has(b)) return; const k = Math.min(a.n, b) + '-' + Math.max(a.n, b); if (seen.has(k)) return; seen.add(k);
     const other = byN.get(b), egoLink = a.n === ego || b === ego;
     links.push({ source: a.n, target: b, egoLink, kind: egoLink ? (a.n === ego ? other.kind : a.kind) : 'net' }); }));
-  box.innerHTML = '';
-  const w = box.clientWidth || 900, h = Math.min(560, Math.max(380, Math.round(w * .6)));
-  const label = n => `<div class="g3tip"><b>${esc(n.name)}</b><br>${n.kind === 'ego' ? 'This organization' : n.kind === 'two' ? `Two steps away · shares ${n.shared} partner${n.shared === 1 ? '' : 's'}` : n.kind === 'mutual' ? 'They name each other' : n.kind === 'out' ? 'They name this organization' : 'Names them'} · ${n.d} connections</div>`;
-  let fitted = false;
-  const G = ForceGraph3D({ controlType: 'orbit' })(box).showNavInfo(false)
+  box.innerHTML = `<div class="g3bar"><label>Names <select id="g3names"><option value="some">Partners and big hubs</option><option value="all">All</option><option value="none">None</option></select></label><span id="g3info" class="small-m">Drag to turn, scroll or pinch to zoom. Click an organization to open it.</span></div><div class="g3stage"><div class="g3canvas"></div><div class="g3labels" aria-hidden="true"></div></div>`;
+  const stage = box.querySelector('.g3stage'), cv = box.querySelector('.g3canvas'), lbl = box.querySelector('.g3labels'), sel = box.querySelector('#g3names'), info = box.querySelector('#g3info');
+  const w = stage.clientWidth || 900, h = Math.min(560, Math.max(380, Math.round(w * .6)));
+  stage.style.height = h + 'px';
+  const what = n => n.kind === 'ego' ? 'This organization' : n.kind === 'two' ? `Two steps away · shares ${n.shared} partner${n.shared === 1 ? '' : 's'}` : n.kind === 'mutual' ? 'They name each other' : n.kind === 'out' ? 'They name this organization' : 'Names them';
+  const label = n => `<div class="g3tip"><b>${esc(n.name)}</b><br>${what(n)} · ${n.d} connections</div>`;
+  let fitted = false, dirty = true, hover = null;
+  const G = ForceGraph3D({ controlType: 'orbit' })(cv).showNavInfo(false)
     .width(w).height(h).backgroundColor(css('--surface'))
-    .graphData({ nodes: nodes.map(n => ({ ...n, id3: n.n })), links })
+    .graphData({ nodes, links })
     .nodeId('n').nodeLabel(label).nodeColor(n => col[n.kind]).nodeOpacity(.95)
     .nodeVal(n => n.kind === 'ego' ? 50 : n.kind === 'two' ? 1 + Math.min(6, Math.sqrt(n.d)) : 4 + Math.sqrt(n.d) * 2.2).nodeResolution(16)
     .linkColor(l => l.egoLink ? col[l.kind] : css('--text-3')).linkOpacity(.45).linkWidth(l => l.egoLink ? (l.kind === 'mutual' ? 1.6 : 1) : .3)
     .linkDirectionalParticles(l => l.egoLink && l.kind === 'mutual' ? 2 : 0).linkDirectionalParticleWidth(1.5)
     .onNodeClick(n => { if (n.kind !== 'ego' && n.id) location.hash = 'orgs/' + n.id; })
-    .onNodeHover(n => { box.style.cursor = n && n.kind !== 'ego' ? 'pointer' : 'grab'; });
+    .onNodeHover(n => { hover = n; dirty = true; cv.style.cursor = n && n.kind !== 'ego' ? 'pointer' : 'grab'; })
+    .onEngineTick(() => { dirty = true; })
+    .cooldownTicks(120).onEngineStop(() => { dirty = true; if (!fitted) { fitted = true; G.zoomToFit(500, 20); } });
   G.d3Force('charge').strength(-60);
-  const ctl = G.controls(); if (ctl) { ctl.autoRotate = true; ctl.autoRotateSpeed = .8; box.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { once: true }); }
-  G.cooldownTicks(120).onEngineStop(() => { if (!fitted) { fitted = true; G.zoomToFit(500, 20); } });
-  S.g3 = G;
+  // names next to the balls, placed only when something moved; overlapping ones wait their turn
+  const tags = new Map();
+  nodes.forEach(n => { const t = document.createElement('div'); t.className = 'g3name' + (n.kind === 'ego' ? ' g3ego' : ''); t.textContent = n.name.length > 32 ? n.name.slice(0, 31) + '…' : n.name; lbl.appendChild(t); tags.set(n, t); });
+  const hubCut = Math.max(10, [...nodes].filter(n => n.kind === 'two').map(n => n.d).sort((a, b) => b - a)[7] || 10);
+  const wanted = n => n.kind === 'ego' || n === hover || (sel.value === 'all') || (sel.value === 'some' && (n.kind !== 'two' || n.d >= hubCut));
+  sel.onchange = () => { dirty = true; };
+  const ctl = G.controls();
+  if (ctl) {
+    ctl.autoRotate = true; ctl.autoRotateSpeed = .8;
+    ctl.addEventListener('change', () => { dirty = true; });
+    cv.addEventListener('pointerdown', () => { ctl.autoRotate = false; }, { once: true });
+  }
+  const g3 = { G, raf: 0, timers: [], visible: true, stopped: false };
+  g3.timers.push(setTimeout(() => { if (ctl) ctl.autoRotate = false; }, 15000)); // stop spinning after 15 seconds
+  const draw = () => {
+    g3.raf = requestAnimationFrame(draw);
+    if (!dirty || !g3.visible) return; dirty = false;
+    const placed = [], W = stage.clientWidth, list = nodes.filter(n => n.x !== undefined && wanted(n)).sort((a, b) => (b.kind === 'ego') - (a.kind === 'ego') || (b === hover) - (a === hover) || b.d - a.d);
+    tags.forEach((t, n) => { if (!wanted(n)) t.style.display = 'none'; });
+    list.forEach(n => { const t = tags.get(n), s = G.graph2ScreenCoords(n.x, n.y, n.z), bw = t.textContent.length * (n.kind === 'ego' ? 7.4 : 6.2) + 6, box = { x: s.x + 8, y: s.y - 8, w: bw, h: 16 };
+      const clash = placed.some(p => box.x < p.x + p.w && p.x < box.x + box.w && box.y < p.y + p.h && p.y < box.y + box.h);
+      if (s.x < 0 || s.y < 0 || s.x > W || s.y > h || (clash && n.kind !== 'ego' && n !== hover)) { t.style.display = 'none'; return; }
+      placed.push(box); t.style.display = 'block'; t.style.transform = `translate(${Math.round(box.x)}px,${Math.round(box.y)}px)`; });
+  };
+  draw();
+  // pause all drawing while the view is off screen or the tab is hidden
+  const setVisible = v => { if (g3.stopped || v === g3.visible) return; g3.visible = v; v ? (G.resumeAnimation(), dirty = true) : G.pauseAnimation(); };
+  g3.io = new IntersectionObserver(es => setVisible(es[0].isIntersecting && !document.hidden), { threshold: 0.05 }); g3.io.observe(stage);
+  g3.onVis = () => setVisible(!document.hidden && stage.getBoundingClientRect().bottom > 0 && stage.getBoundingClientRect().top < innerHeight);
+  document.addEventListener('visibilitychange', g3.onVis);
+  S.g3 = G; S.g3s = g3;
+}
+// clear away the 3D viewer (its drawing loop, observers and graphics memory) before another one is made or the page changes
+function dispose3d() {
+  const g3 = S.g3s; if (!g3) return; S.g3s = null; S.g3 = null; g3.stopped = true;
+  cancelAnimationFrame(g3.raf); g3.timers.forEach(clearTimeout); if (g3.io) g3.io.disconnect(); document.removeEventListener('visibilitychange', g3.onVis);
+  try { g3.G.pauseAnimation(); g3.G._destructor && g3.G._destructor(); } catch (e) {}
 }
 // Network roles, worked out once over all survey years combined.
 // Resource hub: how many organizations name them. Influencer: PageRank (named by organizations that are themselves often named).
@@ -996,6 +1036,7 @@ async function start() {
   S.data = data; S.loadedAt = new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); show();
 }
 function show() {
+  dispose3d();
   document.getElementById('nav').innerHTML = navHtml(); if (!S.data) return;
   ({ ties: renderTies, orgs: renderOrgs, county: renderCounties }[S.tab] || renderOverview)(S.data);
   app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S.view = b.dataset.mode; localSet('insights-mode', S.view); show(); });
