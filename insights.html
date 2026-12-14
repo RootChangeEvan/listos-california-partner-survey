@@ -822,7 +822,9 @@ function loadScript(src) { return new Promise((ok, no) => { if (window.ForceGrap
 function allAdjacency() {
   if (S.adjAll) return S.adjAll;
   const adj = new Map(), add = (a, b) => { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a).add(b); };
-  Object.values(S.data.edges || {}).forEach(str => (str || '').split(',').filter(Boolean).forEach(it => { const [a, r] = it.split('>'); const b = +r.split(':')[0]; add(+a, b); add(b, +a); }));
+  const named = new Set(); // "a>b": a named b in some year
+  Object.values(S.data.edges || {}).forEach(str => (str || '').split(',').filter(Boolean).forEach(it => { const [a, r] = it.split('>'); const b = +r.split(':')[0]; add(+a, b); add(b, +a); named.add(+a + '>' + b); }));
+  adj.named = named;
   return (S.adjAll = adj);
 }
 async function showEgo3d(X, P) {
@@ -844,22 +846,27 @@ async function showEgo3d(X, P) {
     .forEach(p => addNode({ n: p.n, id: p.id, name: p.name, kind: 'two', d: p.d, shared: p.shared }));
   const links = [], seen = new Set();
   nodes.forEach(a => (adj.get(a.n) || []).forEach(b => { if (!byN.has(b)) return; const k = Math.min(a.n, b) + '-' + Math.max(a.n, b); if (seen.has(k)) return; seen.add(k);
-    const other = byN.get(b), egoLink = a.n === ego || b === ego;
-    links.push({ source: a.n, target: b, egoLink, kind: egoLink ? (a.n === ego ? other.kind : a.kind) : 'net' }); }));
-  box.innerHTML = `<div class="g3bar"><label>Names <select id="g3names"><option value="some">Partners and big hubs</option><option value="all">All</option><option value="none">None</option></select></label><span id="g3info" class="small-m">Drag to turn, scroll or pinch to zoom. Click an organization to open it.</span></div><div class="g3stage"><div class="g3canvas"></div><div class="g3labels" aria-hidden="true"></div></div>`;
+    const other = byN.get(b), egoLink = a.n === ego || b === ego, kind = egoLink ? (a.n === ego ? other.kind : a.kind) : 'net';
+    // one link per direction of naming, so pulses run from the organization that named to the one it named
+    const ab = adj.named.has(a.n + '>' + b), ba = adj.named.has(b + '>' + a.n), both = ab && ba;
+    if (ab || !ba) links.push({ source: a.n, target: b, egoLink, kind, both });
+    if (ba) links.push({ source: b, target: a.n, egoLink, kind, both }); }));
+  box.innerHTML = `<div class="g3bar"><label>Names <select id="g3names"><option value="some">Partners and big hubs</option><option value="all">All</option><option value="none">None</option></select></label><label><input type="checkbox" id="g3pulse" checked> Pulses show who named whom</label><span id="g3info" class="small-m">Drag to turn, scroll or pinch to zoom. Click an organization to open it.</span></div><div class="g3stage"><div class="g3canvas"></div><div class="g3labels" aria-hidden="true"></div></div>`;
   const stage = box.querySelector('.g3stage'), cv = box.querySelector('.g3canvas'), lbl = box.querySelector('.g3labels'), sel = box.querySelector('#g3names'), info = box.querySelector('#g3info');
   const w = stage.clientWidth || 900, h = Math.min(560, Math.max(380, Math.round(w * .6)));
   stage.style.height = h + 'px';
   const what = n => n.kind === 'ego' ? 'This organization' : n.kind === 'two' ? `Two steps away · shares ${n.shared} partner${n.shared === 1 ? '' : 's'}` : n.kind === 'mutual' ? 'They name each other' : n.kind === 'out' ? 'They name this organization' : 'Names them';
   const label = n => `<div class="g3tip"><b>${esc(n.name)}</b><br>${what(n)} · ${n.d} connections</div>`;
-  let fitted = false, dirty = true, hover = null;
+  let fitted = false, dirty = true, hover = null, pulses = true;
   const G = ForceGraph3D({ controlType: 'orbit' })(cv).showNavInfo(false)
     .width(w).height(h).backgroundColor(css('--surface'))
     .graphData({ nodes, links })
     .nodeId('n').nodeLabel(label).nodeColor(n => col[n.kind]).nodeOpacity(.95)
     .nodeVal(n => n.kind === 'ego' ? 50 : n.kind === 'two' ? 1 + Math.min(6, Math.sqrt(n.d)) : 4 + Math.sqrt(n.d) * 2.2).nodeResolution(16)
     .linkColor(l => l.egoLink ? col[l.kind] : css('--text-3')).linkOpacity(.45).linkWidth(l => l.egoLink ? (l.kind === 'mutual' ? 1.6 : 1) : .3)
-    .linkDirectionalParticles(l => l.egoLink && l.kind === 'mutual' ? 2 : 0).linkDirectionalParticleWidth(1.5)
+    .linkCurvature(l => l.both ? .25 : 0)
+    .linkDirectionalParticles(l => pulses ? (l.egoLink ? 2 : 1) : 0).linkDirectionalParticleSpeed(l => l.egoLink ? .006 : .004)
+    .linkDirectionalParticleWidth(l => l.egoLink ? 2.2 : 1.2).linkDirectionalParticleColor(l => l.egoLink ? col[l.kind] : css('--text-2'))
     .onNodeClick(n => { if (n.kind !== 'ego' && n.id) location.hash = 'orgs/' + n.id; })
     .onNodeHover(n => { hover = n; dirty = true; cv.style.cursor = n && n.kind !== 'ego' ? 'pointer' : 'grab'; })
     .onEngineTick(() => { dirty = true; })
@@ -871,6 +878,7 @@ async function showEgo3d(X, P) {
   const hubCut = Math.max(10, [...nodes].filter(n => n.kind === 'two').map(n => n.d).sort((a, b) => b - a)[7] || 10);
   const wanted = n => n.kind === 'ego' || n === hover || (sel.value === 'all') || (sel.value === 'some' && (n.kind !== 'two' || n.d >= hubCut));
   sel.onchange = () => { dirty = true; };
+  box.querySelector('#g3pulse').onchange = e => { pulses = e.target.checked; G.linkDirectionalParticles(l => pulses ? (l.egoLink ? 2 : 1) : 0); };
   const ctl = G.controls();
   if (ctl) {
     ctl.autoRotate = true; ctl.autoRotateSpeed = .8;
@@ -1002,7 +1010,7 @@ function orgProfileHtml(P) {
         ${notBack.length ? `<h3 class="h3s" style="margin-top:18px">They rely on, but aren't named back by</h3><ul class="plain">${notBack.map(p => `<li><button class="olink" data-org="${p.id}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}
         ${sendsBack.length ? `<h3 class="h3s" style="margin-top:14px">Name them, but they didn't name back</h3><ul class="plain">${sendsBack.map(p => `<li><button class="olink" data-org="${p.id}">${esc(p.name)}</button></li>`).join('')}</ul>` : ''}</div></div></section>
 
-  ${X.partners.length && P.node ? `<section class="section"><div class="sec-head"><div><h2>Their wider network, in 3D</h2><p>Their partners, plus organizations two steps away (partners of their partners), and the ties among all of them. Drag to turn it, scroll to zoom, hover for names, click an organization to open its profile.</p></div>
+  ${X.partners.length && P.node ? `<section class="section"><div class="sec-head"><div><h2>Their wider network, in 3D</h2><p>Their partners, plus organizations two steps away (partners of their partners), and the ties among all of them. Pulses travel from the organization that named a partner to the one it named; two organizations that named each other get two curved lines. Drag to turn it, scroll to zoom, click an organization to open its profile.</p></div>
     <div class="legend"><span><i style="background:var(--accent)"></i>This organization</span><span><i style="background:var(--y3)"></i>Name each other</span><span><i style="background:var(--y2)"></i>They name</span><span><i style="background:var(--y1)"></i>Names them</span><span><i style="background:var(--text-3)"></i>Two steps away</span></div></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="ego3d" class="ego3d"><button class="btn" data-action="load-3d">Show the 3D view</button><p class="small-m">Loads a 3D viewer (about 1 MB) the first time.</p></div></div></section>` : ''}
 
